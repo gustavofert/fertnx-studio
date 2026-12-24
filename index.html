@@ -37,7 +37,7 @@ for(let t of roster)$('assign').add(new Option(t,t))
 $('assign').onchange=()=>{d(cur).hero=$('assign').value;save();filters();$('hero').value='';draw();update()}
 $('hero').onchange=()=>{draw();if(shown.length)openClip(shown[0]);else info('Sem cortes aqui. Experimente outra aba.')}
 $('review').onclick=()=>{d(cur).group=group(cur)===4?0:4;save();update();draw()}
-function rank(c){return (d(c).star?100:0)+(c.score??(/volta_da_mercy|shift_duplo|ult_no_objetivo|quatro_no_pneu/i.test(c.path)?30:/tripla|dupla|quatro|lamina/i.test(c.path)?20:/genji|mercy|juno/i.test(c.path)?10:0)}
+function rank(c){return (d(c).star?100:0)+(c.score??(/volta_da_mercy|shift_duplo|ult_no_objetivo|quatro_no_pneu/i.test(c.path)?30:/tripla|dupla|quatro|lamina/i.test(c.path)?20:/genji|mercy|juno/i.test(c.path)?10:0))}
 function select(n){mode=n;$('search').value='';draw();if(shown.length)openClip(shown[0]);else{v.pause();info('Nenhum corte nesta seleção. O player mantém o anterior.')}}
 tabs.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>select(i);$('tabs').append(b)})
 function draw(){
