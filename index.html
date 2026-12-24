@@ -10,7 +10,7 @@
 <details><summary>Configuração inicial</summary><p>No Google Cloud, ative a API Google Drive. Configure o Google Auth Platform com seu e-mail como usuário de teste e crie um cliente OAuth do tipo Aplicativo da Web. Origem JavaScript autorizada: <code id="origin"></code>. Use só o ID público abaixo. Nunca cole uma senha ou segredo.</p><a style="color:#cebaff" target="_blank" rel="noopener noreferrer" href="https://console.cloud.google.com/apis/library/drive.googleapis.com">Abrir Google Cloud</a></details>
 <input id="cid" placeholder="ID público terminado em .apps.googleusercontent.com" aria-label="ID do cliente Google">
 <div class="row"><button id="login" class="main">Conectar Google</button><button id="pull" disabled>Atualizar</button><button id="push" disabled>Enviar cortes locais</button><button id="cancelSync" hidden>Parar envio</button><button id="logout" hidden>Desconectar</button></div>
-<p id="cloudMsg" role="status">Modo local. Ao conectar, as decisões dos vídeos enviados serão sincronizadas. Descartar não exclui o vídeo.</p></details>
+<p id="quotaText"></p><progress id="quotaBar" hidden style="width:100%;accent-color:#ae8bff"></progress><p id="cloudMsg" role="status">Modo local. Ao conectar, as decisões dos vídeos enviados serão sincronizadas. Descartar não exclui o vídeo.</p></details>
 <section id="start"><div class="intro"><div class="eyeline">BIBLIOTECA LOCAL</div><h1>Qual jogada<br>vai pra <em>edit?</em></h1><p>Escolha os cortes e leve só os seus favoritos para o CapCut.</p><button id="begin" class="main">Escolher pasta</button><small>Seus vídeos ficam neste dispositivo.</small></div>
 <svg aria-hidden="true" class="art" viewBox="-240 -240 480 480"><defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#faf6ff"/><stop offset=".6" stop-color="#ac85ff"/><stop offset="1" stop-color="#6237bf"/></linearGradient></defs><g fill="none" stroke="#b390ff"><circle r="207" opacity=".4" stroke-dasharray="1 8" stroke-width="5"/><circle r="186" opacity=".3"/><circle r="146" opacity=".4" stroke-dasharray="100 63 4 20"/><path d="M-230 0H230M0 -230V230" opacity=".15"/></g><g transform="rotate(-12)"><g transform="rotate(0)"><path d="M-41 -41 Q-21 -119 104 -163 L44 -88 75 -99 16 -25Z" fill="url(#metal)"/><path d="M-41 -41 L104 -163 44 -88 16 -25Z" fill="#381f70"/><path d="M-41 -41 L104 -163 13 -72Z" fill="#ddcfff"/><path d="M16 -25 L44 -88 75 -99Z" fill="#9a76fa"/></g><g transform="rotate(90)"><path d="M-41 -41 Q-21 -119 104 -163 L44 -88 75 -99 16 -25Z" fill="url(#metal)"/><path d="M-41 -41 L104 -163 44 -88 16 -25Z" fill="#381f70"/><path d="M-41 -41 L104 -163 13 -72Z" fill="#ddcfff"/><path d="M16 -25 L44 -88 75 -99Z" fill="#9a76fa"/></g><g transform="rotate(180)"><path d="M-41 -41 Q-21 -119 104 -163 L44 -88 75 -99 16 -25Z" fill="url(#metal)"/><path d="M-41 -41 L104 -163 44 -88 16 -25Z" fill="#381f70"/><path d="M-41 -41 L104 -163 13 -72Z" fill="#ddcfff"/><path d="M16 -25 L44 -88 75 -99Z" fill="#9a76fa"/></g><g transform="rotate(270)"><path d="M-41 -41 Q-21 -119 104 -163 L44 -88 75 -99 16 -25Z" fill="url(#metal)"/><path d="M-41 -41 L104 -163 44 -88 16 -25Z" fill="#381f70"/><path d="M-41 -41 L104 -163 13 -72Z" fill="#ddcfff"/><path d="M16 -25 L44 -88 75 -99Z" fill="#9a76fa"/></g><path fill="#130e26" stroke="#cfbaff" stroke-width="3" d="M0 -51 51 0 0 51 -51 0Z"/><path fill="#c3a6ff" d="M-8 -17 22 0 -8 17Z"/></g></svg></section>
 <p id="status" role="status"></p>
@@ -36,11 +36,15 @@
 #tiles b{font-size:14px}
 @media(max-width:580px){#leftNow{font-size:12px}#deckBar{gap:5px}#deckBar button{font-size:12px;padding:7px}#swipePad{font-size:12px}#desk.focus #v{max-height:39vh}#list strong.frame{flex-basis:64px;height:38px}}
 </style>
-<dialog id="people"><div class="titleRow"><h2>Personagens</h2><button id="closePeople">Fechar</button></div><small>Escolha um personagem para ver os cortes livres. Se todos já foram avaliados, abrimos a primeira categoria disponível.</small><div id="tiles"></div></dialog><main id="desk" hidden><section class="stage"><div id="deckBar"><button id="showPeople">Personagens</button><button id="focusBtn" aria-pressed="false">Modo foco</button><button id="autoBtn" aria-pressed="false">Auto desligado</button><span id="leftNow"></span></div><div class="titleRow"><div><div id="tag"></div><h1 id="name"></h1></div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end"><button id="rename">Renomear</button><button id="star"></button></div></div><video id="v" playsinline controls preload="metadata"></video>
+<style>#journal{width:min(640px,94vw);background:#151520;color:#f8f5ff;border:1px solid #504270;border-radius:18px}#journal::backdrop{background:#080713cf}#records{max-height:52vh;overflow:auto}#records button{width:100%;margin:4px 0;text-align:left;overflow-wrap:anywhere}#list .picked{background:#253c37;border-color:#82dfc1}#list .picked:before{content:"✓";color:#84ebc3}#bulk{padding:10px;background:#23212f;border-radius:12px;margin:8px 0}#bulk input{margin-top:6px}#bulk .row{margin:4px 0}#bulk select{min-width:0}</style>
+<dialog id="journal"><div class="titleRow"><h2>Edições e músicas</h2><button id="journalClose">Fechar</button></div><p>Histórico local deste navegador. Use a cópia de segurança em Memória para levar os registros a outro aparelho.</p><input id="journalQuery" placeholder="Buscar edição, corte ou música"><p id="trackCount"></p><div id="records"></div></dialog><dialog id="people"><div class="titleRow"><h2>Personagens</h2><button id="closePeople">Fechar</button></div><small>Escolha um personagem para ver os cortes livres. Se todos já foram avaliados, abrimos a primeira categoria disponível.</small><div id="tiles"></div></dialog><main id="desk" hidden><section class="stage"><div id="deckBar"><button id="showPeople">Personagens</button><button id="focusBtn" aria-pressed="false">Modo foco</button><button id="autoBtn" aria-pressed="false">Auto desligado</button><span id="leftNow"></span></div><div class="titleRow"><div><div id="tag"></div><h1 id="name"></h1></div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end"><button id="rename">Renomear</button><button id="star"></button></div></div><video id="v" playsinline controls preload="metadata"></video>
 <div id="swipePad" hidden><span>← Descartar</span><small>Deslize aqui</small><span>Editar →</span></div><div class="choices"><button id="queue" class="main"></button><button id="review">Talvez</button><button id="used"></button><button id="discard">Descartar</button></div><div id="trashActions" hidden><p id="trashHint"></p><button id="eraseDrive" style="color:#ffb8c2;border-color:#904354">Excluir definitivamente do Drive</button></div>
-<div class="row tools"><button id="unpick" disabled>↶ Desfazer</button><button id="editOpen">Editor</button><button id="next">Próximo →</button></div>
-<details><summary>Trecho, personagem e anotações</summary><div class="row"><select id="assign" aria-label="Corrigir personagem"></select><button id="a">I · Início</button><button id="b">O · Fim</button><button id="preview">▶ Trecho</button><button id="clear">Limpar</button><small id="time"></small></div><textarea id="note" placeholder="O que manter ou evitar neste corte?"></textarea><input id="song" placeholder="Música usada"><small id="warning"></small></details></section>
-<aside><div class="titleRow"><h2>Biblioteca</h2><button id="refresh" hidden>↻ Atualizar</button></div><nav id="tabs"></nav><div class="filters"><select id="hero" aria-label="Personagem"></select><input id="search" type="search" placeholder="Buscar corte"></div><p id="count"></p><div id="list"></div>
+<div class="row tools"><button id="unpick" disabled>↶ Desfazer</button><button id="journalBtn">Histórico</button><button id="editOpen">Editor</button><button id="next">Próximo →</button></div>
+<details><summary>Trecho, personagem e anotações</summary><button id="recordEdit">Registrar edição deste corte</button><div class="row"><select id="assign" aria-label="Corrigir personagem"></select><button id="a">I · Início</button><button id="b">O · Fim</button><button id="preview">▶ Trecho</button><button id="clear">Limpar</button><small id="time"></small></div><textarea id="note" placeholder="O que manter ou evitar neste corte?"></textarea><input id="song" placeholder="Música usada"><small id="warning"></small></details></section>
+<aside><div class="titleRow"><h2>Biblioteca</h2><button id="refresh" hidden>↻ Atualizar</button></div><nav id="tabs"></nav><div class="filters"><select id="hero" aria-label="Personagem"></select><input id="search" type="search" placeholder="Buscar corte"></div><div class="row"><button id="multi">Selecionar vários</button><small id="count"></small></div>
+<div id="bulk" hidden><div class="row"><button id="allShown">Marcar visíveis</button><small id="batchCount"></small></div>
+<div class="row"><select id="destGroup" aria-label="Mover marcados"><option value="2">Quero editar</option><option value="4">Talvez</option><option value="3">Já usei</option><option value="6">Descartar</option><option value="0">Livres</option></select><button class="main" id="applyMany">Aplicar</button></div>
+<div id="editInfo" hidden><input id="editTitle" placeholder="Título da edição no CapCut" maxlength="110"><input id="editSong" placeholder="Música e artista (opcional)" maxlength="110"><small id="trackWarn"></small></div></div><div id="list"></div>
 <div class="send"><button id="sendCuts" class="main">Preparar pasta para CapCut</button><button id="copy">Copiar lista para o chat</button><p id="sendStatus" role="status"></p><textarea hidden id="output" readonly></textarea></div></aside></main><details class="settings"><summary>Memória e configurações</summary><button id="forget" hidden>Esquecer pasta</button><p>O navegador guarda as escolhas por arquivo. Reabra a mesma pasta para recuperá-las. Faça uma cópia antes de limpar os dados do navegador. Só compartilhe as notas que quiser.</p><textarea id="style" placeholder="Meu estilo, referências, erros e acertos"></textarea><div class="row"><button id="backup">Salvar cópia</button><label>Restaurar cópia<input id="restore" type="file" hidden accept=".json"></label></div></details>
 <style>
 #editor{width:min(1300px,98vw);max-width:none;max-height:96vh;background:#101018;color:#f7f5ff;border:1px solid #48405e;border-radius:18px;padding:18px;box-sizing:border-box}
@@ -157,8 +161,8 @@ function draw(){
 Array.from($('tabs').children).forEach((b,i)=>b.className=i===mode?'on':'')
 shown=clips.filter(c=>(!$('hero').value||hero(c)===$('hero').value)&&[group(c)===0,d(c).star&&group(c)!==6,group(c)===2,group(c)===3,group(c)===4,group(c)===5,group(c)===6][mode]&&clean(c.path+' '+clipTitle(c)+' '+(d(c).note||'')).includes(clean($('search').value))).sort((a,b)=>mode===2?d(a).q-d(b).q:rank(b)-rank(a)||b.f.lastModified-a.f.lastModified)
 $('count').textContent=shown.length+' na seleção · '+clips.filter(c=>d(c).q).length+' na fila'
-resetFrames();$('leftNow').textContent=shown.length+(mode===0?' livres':' na lista');$('swipePad').hidden=mode!==0||!shown.includes(cur);let list=$('list');list.replaceChildren();if(!shown.length)list.append('Nenhum corte nesta seleção.');$('sendCuts').disabled=!clips.some(c=>d(c).q);$('copy').hidden=$('sendCuts').disabled
-for(let [i,c] of shown.entries()){let b=document.createElement('button'),n=document.createElement('strong'),t=document.createElement('span'),s=document.createElement('small');n.textContent=String(i+1).padStart(2,'0');t.textContent=(d(c).star?'★ ':'')+clipTitle(c);s.textContent=hero(c)+' · '+tabs[group(c)];b.title=c.path;frame(n,c);t.append(s);b.append(n,t);b.onclick=()=>openClip(c);if(c===cur)b.className='active';list.append(b)}
+for(let c of marked)if(!shown.includes(c))marked.delete(c);batchUI();resetFrames();$('leftNow').textContent=shown.length+(mode===0?' livres':' na lista');$('swipePad').hidden=mode!==0||!shown.includes(cur);let list=$('list');list.replaceChildren();if(!shown.length)list.append('Nenhum corte nesta seleção.');$('sendCuts').disabled=!clips.some(c=>d(c).q);$('copy').hidden=$('sendCuts').disabled
+for(let [i,c] of shown.entries()){let b=document.createElement('button'),n=document.createElement('strong'),t=document.createElement('span'),s=document.createElement('small');n.textContent=String(i+1).padStart(2,'0');t.textContent=(d(c).star?'★ ':'')+clipTitle(c);s.textContent=hero(c)+' · '+tabs[group(c)];b.title=c.path;frame(n,c);t.append(s);b.append(n,t);b.onclick=()=>multi?toggleMark(c):openClip(c);if(multi){b.className=marked.has(c)?'picked':'';b.setAttribute('aria-pressed',marked.has(c))}else if(c===cur)b.className='active';list.append(b)}
 }
 function update(){deleteUi();if(!cur)return;$('name').textContent=clipTitle(cur);let x=d(cur);$('assign').value=hero(cur);$('review').textContent=group(cur)===4?'Devolver':'Talvez';$('discard').textContent=group(cur)===6?'Restaurar':'Descartar';$('tag').textContent=hero(cur)+' / '+tabs[group(cur)];$('star').textContent=x.star?'★ Favorito':'☆ Favoritar';$('used').textContent=group(cur)===3?'Reabrir':'Já usei';$('queue').textContent=x.q?'Retirar da fila':'Quero editar';$('time').textContent=fmt(x.a||0)+' → '+(x.b?fmt(x.b):'fim');$('warning').textContent=x.song&&clips.some(c=>c!==cur&&d(c).song===x.song)?'Trilha já anotada em outro corte.':''}
 function openClip(c){if(!c)return;activeDownload?.abort();v.pause();v.removeAttribute('src');v.load();limit=null;if(src)URL.revokeObjectURL(src);cur=c;if(!c.remote){src=URL.createObjectURL(c.f);v.src=src;}$('name').textContent=c.name;$('note').value=d(c).note||'';$('song').value=d(c).song||'';info('');if(c.remote)streamRemote(c);$('name').title=c.path;update();draw();$('list').querySelector('.active')?.scrollIntoView({block:'nearest'})}
@@ -216,7 +220,7 @@ else v.pause()
 info(clipTitle(c)+' → '+tabs[next]+(!shown.length?' · Fim da seleção.':''))
 }
 $('unpick').onclick=()=>{let last=historyCuts.pop();if(!last)return
-let {c,prev,q}=last;Object.assign(d(c),{group:prev===2?0:prev,q});changed(c);save();$('hero').value='';$('search').value='';mode=prev;draw();openClip(c);$('unpick').disabled=!historyCuts.length;$('output').hidden=true}
+if(last.batch){for(let o of last.batch)undoPick(o);save();$('hero').value='';$('search').value='';mode=last.batch[0].prev;markMode(false);openClip(last.batch[0].c);$('unpick').disabled=!historyCuts.length;return}let {c,prev,q}=last;Object.assign(d(c),{group:prev===2?0:prev,q});changed(c);save();$('hero').value='';$('search').value='';mode=prev;draw();openClip(c);$('unpick').disabled=!historyCuts.length;$('output').hidden=true}
 $('star').onclick=()=>{d(cur).star=!d(cur).star;changed(cur);save();update();draw()}
 for(let [k,n] of Object.entries({queue:2,used:3,review:4,discard:6}))$(k).onclick=()=>decide(n)
 $('sendCuts').onclick=async()=>{
@@ -248,7 +252,7 @@ $('style').value=db.style;$('style').oninput=()=>{db.style=$('style').value;save
 $('copy').onclick=async()=>{let t=clips.filter(c=>d(c).q).sort((a,b)=>d(a).q-d(b).q).map((c,i)=>[i+1+'. '+clipTitle(c),fmt(d(c).a||0)+' → '+(d(c).b?fmt(d(c).b):'fim'),d(c).note,d(c).song].filter(Boolean).join(' • ')).join('\n');if(!t)return info('Clique em Quero editar primeiro.');t='Minha seleção para o CapCut. Sugira uma ordem e um ponto de corte para cada clipe.\n'+t;$('output').value=t;$('output').hidden=false;try{await navigator.clipboard.writeText(t);info('Cole a lista no chat. Os vídeos não são enviados.')}catch{$('output').select()}}
 $('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='FERTNX-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 $('restore').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(typeof x.style!=='string'||!x.items||typeof x.items!=='object'||!Object.values(x.items).every(o=>o&&typeof o==='object'&&[o.a,o.b].every(t=>t==null||Number.isFinite(t))))throw Error();if(confirm('Substituir a memória atual pela cópia?')){db=x;save();$('style').value=x.style;if(cur)openClip(cur)}}catch{info('Cópia incompatível.')}}
-document.onkeydown=e=>{if(deleting||$('people').open||$('editor').open||!cur||e.target.matches('textarea,input')||e.ctrlKey||e.metaKey||e.altKey)return;let k={i:'a',o:'b',f:'star'}[e.key.toLowerCase()];if(k)$(k).click()}
+document.onkeydown=e=>{if(deleting||$('journal').open||$('people').open||$('editor').open||!cur||e.target.matches('textarea,input')||e.ctrlKey||e.metaKey||e.altKey)return;let k={i:'a',o:'b',f:'star'}[e.key.toLowerCase()];if(k)$(k).click()}
 
 (()=>{
 function duration(t){return (t.tout-t.tin)/t.rate}
@@ -405,7 +409,7 @@ function removeCloud(c){
 delete d(c).restoredFor;
 changes.delete(c.id);delete c.drive;delete c.driveName
 Object.assign(d(c),{group:6,q:0,pending:null,blocked:account})
-for(let j=historyCuts.length-1;j>=0;j--)if(historyCuts[j].c===c)historyCuts.splice(j,1)
+for(let j=historyCuts.length-1;j>=0;j--)if(historyCuts[j].c===c||historyCuts[j].batch?.some(o=>o.c===c))historyCuts.splice(j,1)
 $('unpick').disabled=!historyCuts.length
 if(c.remote){
 clips=clips.filter(x=>x!==c)
@@ -432,7 +436,7 @@ let marker=await(await api(driveBase,jsonOpts({name:'FERTNX • registro '+fileI
 if(!marker.id||group(c)!==6||c.drive!==fileId)throw Error('Exclusão cancelada. Atualize o Drive.')
 let res=await api(url,{method:'DELETE'})
 if(res.status!==204&&res.status!==200)throw Error('Exclusão sem confirmação. Atualize o Drive.')
-deletedIds.add(c.id);removeCloud(c);save();refreshCloud()
+deletedIds.add(c.id);removeCloud(c);save();refreshCloud();quota(true)
 info('Cópia excluída do Drive. Originais locais preservados.');labelSync('Vídeo excluído. Mantido apenas um registro para evitar reenvio.')
 }finally{deleting=false;$('desk').inert=false;buttons()}}
 $('eraseDrive').onclick=()=>eraseCurrent().catch(cloudError)
@@ -465,7 +469,7 @@ if(String(d(c).stamp)===meta.stamp){changes.delete(k);d(c).pending=null;save()}}
 if(!sending)labelSync('Decisões salvas no Drive.')}catch(e){cloudError(e)}finally{writing=false;buttons()}}
 async function pullDrive(){
 if(!bearer||sending||reading||writing||deleting)return
-reading=true;buttons()
+reading=true;buttons();quota()
 try{
 if(!rootDrive){let roots=await listFiles("mimeType='application/vnd.google-apps.folder' and appProperties has { key='fertnxRoot' and value='v1' }")
 if(roots.length>1)throw Error('Mais de uma pasta do Studio no Drive. Confira antes de enviar.')
@@ -491,6 +495,7 @@ await pullDrive();if(writing||changes.size)return
 let batch=clips.filter(c=>!c.remote&&!c.drive&&group(c)!==6&&(!deletedIds.has(c.id)||d(c).restoredFor===account))
 if(!batch.length)return labelSync('Nenhum corte novo para enviar.')
 let size=batch.reduce((a,c)=>a+c.f.size,0)
+await quota(true);if(!bearer||sending||reading||writing||deleting||changes.size)return;if(freeBytes!==null&&size>freeBytes)return labelSync('Falta espaço para este lote de '+gb(size)+'. Disponível: '+gb(freeBytes)+'.')
 if(!confirm('Enviar '+batch.length+' vídeos locais, incluindo os já usados ('+(size/1e9).toFixed(2)+' GB), para a pasta privada FERTNX Studio desta conta Google? Descartados locais ficam de fora.'))return
 let uploadNames=allocate(batch);draw();update();sending=true;abortSend=false;buttons();let count=0
 try{
@@ -508,7 +513,7 @@ if(r.status===308){let n=Number((r.headers.get('Range')||'').split('-')[1])+1;if
 let result=await r.json();if(!result.id||+result.size!==f.size)throw Error('Tamanho não confirmado. Atualize antes de tentar novamente.')
 c.drive=result.id;c.driveName=uploadNames.get(c);delete d(c).restoredFor;delete d(c).blocked;d(c).lastDrive=account;count++;if(meta.stamp!==String(d(c).stamp))changes.set(c.id,c);else d(c).pending=null;save();break}}
 labelSync((abortSend?'Envio interrompido. ':'')+count+' vídeos enviados.');flush()
-}finally{sending=false;buttons()}}
+}finally{sending=false;buttons();quota(true)}}
 
 $('login').onclick=()=>{
 let cid=$('cid').value.trim()
@@ -616,4 +621,66 @@ let g=swipe;resetSwipe()
 if(!g||g.id!==e.pointerId||g.c!==cur||mode!==0||!shown.includes(cur)||group(cur)!==0)return
 let dx=e.clientX-g.x,dy=e.clientY-g.y
 if(Math.abs(dx)>=Math.min(100,pad.clientWidth*.24)&&Math.abs(dx)>Math.abs(dy)*1.6)decide(dx>0?2:6)}
+let freeBytes=null,quotaAt=0,multi=false,marked=new Set()
+const gb=n=>(n/1e9).toLocaleString('pt-BR',{maximumFractionDigits:2})+' GB'
+async function quota(force=false){
+if(!bearer||(!force&&Date.now()-quotaAt<60000))return
+try{let r=await api('https://www.googleapis.com/drive/v3/about?fields=storageQuota')
+let {storageQuota:q}=await r.json(),used=Number(q.usage),max=Number(q.limit)
+if(!Number.isFinite(used))throw Error()
+freeBytes=max>0?Math.max(0,max-used):null;quotaAt=Date.now()
+$('quotaText').textContent=freeBytes===null?gb(used)+' usados na conta Google':gb(freeBytes)+' livres de '+gb(max)+' na conta Google'
+$('quotaBar').hidden=freeBytes===null;$('quotaBar').value=max>0?Math.min(1,used/max):0
+}catch{freeBytes=null;$('quotaText').textContent='Espaço indisponível. Confira o Drive antes de enviar.';$('quotaBar').hidden=true}}
+function batchUI(){
+$('bulk').hidden=!multi;$('multi').textContent=multi?'Sair da seleção':'Selecionar vários'
+$('batchCount').textContent=marked.size+' marcados · '+gb([...marked].reduce((s,c)=>s+c.f.size,0))
+$('applyMany').disabled=!marked.size
+$('allShown').textContent=marked.size&&marked.size===shown.length?'Desmarcar todos':'Marcar visíveis'
+}
+function markMode(enable){multi=enable;marked.clear();draw()}
+$('multi').onclick=()=>markMode(!multi)
+$('allShown').onclick=()=>{marked=marked.size===shown.length?new Set():new Set(shown);draw()}
+function toggleMark(c){if(marked.has(c))marked.delete(c);else marked.add(c);draw()}
+function logEntry(c,name,song){
+let x=d(c);if(!Array.isArray(x.edits))x.edits=[]
+x.edits.push({name,song,at:Date.now()})
+if(song)x.song=song}
+function snapshotPick(c){let x=d(c);return {c,prev:group(c),q:x.q||0,edits:[...(x.edits||[])],song:x.song||''}}
+function undoPick(o){let {c,prev,q}=o;Object.assign(d(c),{group:prev===2?0:prev,q});if(o.edits){d(c).edits=o.edits;d(c).song=o.song}changed(c)}
+function batchApply(){
+let items=[...marked].filter(c=>shown.includes(c)),n=Number($('destGroup').value)
+if(!items.length||deleting)return
+let name=$('editTitle').value.trim(),song=$('editSong').value.trim()
+if(n===6&&!confirm('Descartar '+items.length+' cortes? Nenhum arquivo será apagado.'))return
+historyCuts.push({batch:items.map(snapshotPick)});if(historyCuts.length>100)historyCuts.shift()
+let stamp=Date.now()
+for(let c of items){let x=d(c);if(group(c)===6&&n!==6&&x.blocked)x.restoredFor=x.blocked
+x.q=n===2?stamp++:0;x.group=n===2?0:n
+if(n===3)logEntry(c,name||'Edição sem título',song||x.song||'')
+changed(c)}
+$('unpick').disabled=false;$('output').hidden=true;save();markMode(false);update()
+if(shown.length&&!shown.includes(cur))openClip(shown[0]);else if(!shown.length)v.pause()
+info(items.length+' cortes em '+tabs[n]+'. Desfazer reverte o lote.')}
+$('applyMany').onclick=batchApply
+$('destGroup').onchange=()=>$('editInfo').hidden=$('destGroup').value!=='3'
+function journal(){
+let box=$('records'),q=clean($('journalQuery').value.trim()),songs=new Map(),entries=[]
+box.replaceChildren()
+for(let c of clips){
+let x=d(c)
+for(let e of x.edits||[]){entries.push({c,...e});if(e.song)songs.set(clean(e.song),e.song)}
+if(x.song)songs.set(clean(x.song),x.song)
+if(!x.edits?.length&&(group(c)===3||x.song))entries.push({c,name:group(c)===3?'Usado · título não registrado':'Trilha anotada',song:x.song||'',at:0})}
+$('trackCount').textContent=songs.size+' músicas anotadas · '+entries.length+' registros'
+for(let e of entries.sort((a,b)=>b.at-a.at)){
+if(!clean([e.name,e.song,clipTitle(e.c),hero(e.c),d(e.c).song].join(' ')).includes(q))continue
+let b=document.createElement('button');b.textContent=[e.name,clipTitle(e.c),e.song,e.at?new Date(e.at).toLocaleDateString('pt-BR'):''].filter(Boolean).join(' · ')
+b.onclick=()=>{$('journal').close();$('hero').value='';$('search').value='';mode=group(e.c);multi=false;marked.clear();openClip(e.c)};box.append(b)}
+if(!box.children.length)box.append('Nenhum registro encontrado.')}
+$('journalBtn').onclick=()=>{journal();$('journal').showModal()}
+$('journalQuery').oninput=journal;$('journalClose').onclick=()=>$('journal').close()
+$('recordEdit').onclick=()=>{if(!cur)return;markMode(true);if(!shown.includes(cur)){mode=group(cur);$('hero').value='';$('search').value='';draw()}
+marked.add(cur);$('destGroup').value='3';$('editInfo').hidden=false;$('editTitle').value='';$('editSong').value=d(cur).song||'';draw();$('desk').classList.remove('focus');$('focusBtn').textContent='Modo foco';$('focusBtn').setAttribute('aria-pressed','false');$('editTitle').focus()}
+$('editSong').oninput=()=>{let s=clean($('editSong').value.trim());$('trackWarn').textContent=s&&clips.some(c=>clean(d(c).song||'')===s||(d(c).edits||[]).some(e=>clean(e.song||'')===s))?'Essa música já aparece no histórico.':''}
 </script></html>
