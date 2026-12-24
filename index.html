@@ -14,7 +14,7 @@
 <section id="start"><div class="intro"><div class="eyeline">BIBLIOTECA LOCAL</div><h1>Qual jogada<br>vai pra <em>edit?</em></h1><p>Escolha os cortes e leve só os seus favoritos para o CapCut.</p><button id="begin" class="main">Escolher pasta</button><small>Seus vídeos ficam neste dispositivo.</small></div>
 <svg aria-hidden="true" class="art" viewBox="-240 -240 480 480"><defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#faf6ff"/><stop offset=".6" stop-color="#ac85ff"/><stop offset="1" stop-color="#6237bf"/></linearGradient></defs><g fill="none" stroke="#b390ff"><circle r="207" opacity=".4" stroke-dasharray="1 8" stroke-width="5"/><circle r="186" opacity=".3"/><circle r="146" opacity=".4" stroke-dasharray="100 63 4 20"/><path d="M-230 0H230M0 -230V230" opacity=".15"/></g><g transform="rotate(-12)"><g transform="rotate(0)"><path d="M-41 -41 Q-21 -119 104 -163 L44 -88 75 -99 16 -25Z" fill="url(#metal)"/><path d="M-41 -41 L104 -163 44 -88 16 -25Z" fill="#381f70"/><path d="M-41 -41 L104 -163 13 -72Z" fill="#ddcfff"/><path d="M16 -25 L44 -88 75 -99Z" fill="#9a76fa"/></g><g transform="rotate(90)"><path d="M-41 -41 Q-21 -119 104 -163 L44 -88 75 -99 16 -25Z" fill="url(#metal)"/><path d="M-41 -41 L104 -163 44 -88 16 -25Z" fill="#381f70"/><path d="M-41 -41 L104 -163 13 -72Z" fill="#ddcfff"/><path d="M16 -25 L44 -88 75 -99Z" fill="#9a76fa"/></g><g transform="rotate(180)"><path d="M-41 -41 Q-21 -119 104 -163 L44 -88 75 -99 16 -25Z" fill="url(#metal)"/><path d="M-41 -41 L104 -163 44 -88 16 -25Z" fill="#381f70"/><path d="M-41 -41 L104 -163 13 -72Z" fill="#ddcfff"/><path d="M16 -25 L44 -88 75 -99Z" fill="#9a76fa"/></g><g transform="rotate(270)"><path d="M-41 -41 Q-21 -119 104 -163 L44 -88 75 -99 16 -25Z" fill="url(#metal)"/><path d="M-41 -41 L104 -163 44 -88 16 -25Z" fill="#381f70"/><path d="M-41 -41 L104 -163 13 -72Z" fill="#ddcfff"/><path d="M16 -25 L44 -88 75 -99Z" fill="#9a76fa"/></g><path fill="#130e26" stroke="#cfbaff" stroke-width="3" d="M0 -51 51 0 0 51 -51 0Z"/><path fill="#c3a6ff" d="M-8 -17 22 0 -8 17Z"/></g></svg></section>
 <p id="status" role="status"></p>
-<main id="desk" hidden><section class="stage"><div class="titleRow"><div><div id="tag"></div><h1 id="name"></h1></div><button id="star"></button></div><video id="v" playsinline controls preload="metadata"></video>
+<main id="desk" hidden><section class="stage"><div class="titleRow"><div><div id="tag"></div><h1 id="name"></h1></div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end"><button id="rename">Renomear</button><button id="star"></button></div></div><video id="v" playsinline controls preload="metadata"></video>
 <div class="choices"><button id="queue" class="main"></button><button id="review">Talvez</button><button id="used"></button><button id="discard">Descartar</button></div><div id="trashActions" hidden><p id="trashHint"></p><button id="eraseDrive" style="color:#ffb8c2;border-color:#904354">Excluir definitivamente do Drive</button></div>
 <div class="row tools"><button id="unpick" disabled>↶ Desfazer</button><button id="editOpen">Editor</button><button id="next">Próximo →</button></div>
 <details><summary>Trecho, personagem e anotações</summary><div class="row"><select id="assign" aria-label="Corrigir personagem"></select><button id="a">I · Início</button><button id="b">O · Fim</button><button id="preview">▶ Trecho</button><button id="clear">Limpar</button><small id="time"></small></div><textarea id="note" placeholder="O que manter ou evitar neste corte?"></textarea><input id="song" placeholder="Música usada"><small id="warning"></small></details></section>
@@ -109,17 +109,36 @@ for(let t of roster)$('assign').add(new Option(t,t))
 $('assign').onchange=()=>{d(cur).hero=$('assign').value;changed(cur);save();filters();$('hero').value='';draw();update()}
 $('hero').onchange=()=>{draw();if(shown.length)openClip(shown[0]);else info('Sem cortes aqui. Experimente outra aba.')}
 
+function clipTitle(c){return d(c).alias||c.driveName?.replace(/\.[^.]+$/,'')||d(c).serial||c.name}
+function prefix(c){return ['A identificar','Outros jogos'].includes(hero(c))?'Clip':hero(c).replace(/[^a-zA-Z0-9À-ÿ]/g,'')}
+function allocate(batch){
+let taken=new Set(),next=new Map()
+for(let c of clips)for(let str of [c.driveName?.replace(/\.[^.]+$/,''),d(c).serial]){
+if(!str)continue
+taken.add(str.toLowerCase())
+let p=prefix(c),suffix=str.slice(p.length)
+if(str.startsWith(p)&&/^\d{2,6}$/.test(suffix))next.set(p,Math.max(next.get(p)||0,Number(suffix)))}
+let result=new Map(),used=new Set()
+for(let c of batch){
+let p=prefix(c),n=next.get(p)||0,stem=c.driveName?.replace(/\.[^.]+$/,'')||d(c).serial||''
+if(!stem.startsWith(p)||!/^\d{2,6}$/.test(stem.slice(p.length))||used.has(stem.toLowerCase())||clips.some(o=>o!==c&&o.driveName?.toLowerCase()===stem.toLowerCase()+'.mp4')){
+if(!Number.isSafeInteger(n)||n>999999)n=0
+do{stem=p+String(++n).padStart(2,'0')}while(taken.has(stem.toLowerCase()))
+next.set(p,n)}
+used.add(stem.toLowerCase());taken.add(stem.toLowerCase());d(c).serial=stem
+result.set(c,stem+c.f.name.slice(c.f.name.lastIndexOf('.')).toLowerCase())}
+save();return result}
 function rank(c){return (d(c).star?100:0)+(c.score??(/volta_da_mercy|shift_duplo|ult_no_objetivo|quatro_no_pneu/i.test(c.path)?30:/tripla|dupla|quatro|lamina/i.test(c.path)?20:/genji|mercy|juno/i.test(c.path)?10:0))}
 function select(n){mode=n;$('search').value='';draw();if(shown.length)openClip(shown[0]);else{v.pause();info('Nenhum corte nesta seleção. O player mantém o anterior.')}}
 tabs.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>select(i);$('tabs').append(b)})
 function draw(){
 Array.from($('tabs').children).forEach((b,i)=>b.className=i===mode?'on':'')
-shown=clips.filter(c=>(!$('hero').value||hero(c)===$('hero').value)&&[group(c)===0,d(c).star&&group(c)!==6,group(c)===2,group(c)===3,group(c)===4,group(c)===5,group(c)===6][mode]&&clean(c.path+' '+(d(c).note||'')).includes(clean($('search').value))).sort((a,b)=>mode===2?d(a).q-d(b).q:rank(b)-rank(a)||b.f.lastModified-a.f.lastModified)
+shown=clips.filter(c=>(!$('hero').value||hero(c)===$('hero').value)&&[group(c)===0,d(c).star&&group(c)!==6,group(c)===2,group(c)===3,group(c)===4,group(c)===5,group(c)===6][mode]&&clean(c.path+' '+clipTitle(c)+' '+(d(c).note||'')).includes(clean($('search').value))).sort((a,b)=>mode===2?d(a).q-d(b).q:rank(b)-rank(a)||b.f.lastModified-a.f.lastModified)
 $('count').textContent=shown.length+' na seleção · '+clips.filter(c=>d(c).q).length+' na fila'
 let list=$('list');list.replaceChildren();if(!shown.length)list.append('Nenhum corte nesta seleção.');$('sendCuts').disabled=!clips.some(c=>d(c).q);$('copy').hidden=$('sendCuts').disabled
-for(let [i,c] of shown.entries()){let b=document.createElement('button'),n=document.createElement('strong'),t=document.createElement('span'),s=document.createElement('small');n.textContent=String(i+1).padStart(2,'0');t.textContent=(d(c).star?'★ ':'')+c.name;s.textContent=hero(c)+' · '+tabs[group(c)];b.title=c.path;t.append(s);b.append(n,t);b.onclick=()=>openClip(c);if(c===cur)b.className='active';list.append(b)}
+for(let [i,c] of shown.entries()){let b=document.createElement('button'),n=document.createElement('strong'),t=document.createElement('span'),s=document.createElement('small');n.textContent=String(i+1).padStart(2,'0');t.textContent=(d(c).star?'★ ':'')+clipTitle(c);s.textContent=hero(c)+' · '+tabs[group(c)];b.title=c.path;t.append(s);b.append(n,t);b.onclick=()=>openClip(c);if(c===cur)b.className='active';list.append(b)}
 }
-function update(){deleteUi();if(!cur)return;let x=d(cur);$('assign').value=hero(cur);$('review').textContent=group(cur)===4?'Devolver':'Talvez';$('discard').textContent=group(cur)===6?'Restaurar':'Descartar';$('tag').textContent=hero(cur)+' / '+tabs[group(cur)];$('star').textContent=x.star?'★ Favorito':'☆ Favoritar';$('used').textContent=group(cur)===3?'Reabrir':'Já usei';$('queue').textContent=x.q?'Retirar da fila':'Quero editar';$('time').textContent=fmt(x.a||0)+' → '+(x.b?fmt(x.b):'fim');$('warning').textContent=x.song&&clips.some(c=>c!==cur&&d(c).song===x.song)?'Trilha já anotada em outro corte.':''}
+function update(){deleteUi();if(!cur)return;$('name').textContent=clipTitle(cur);let x=d(cur);$('assign').value=hero(cur);$('review').textContent=group(cur)===4?'Devolver':'Talvez';$('discard').textContent=group(cur)===6?'Restaurar':'Descartar';$('tag').textContent=hero(cur)+' / '+tabs[group(cur)];$('star').textContent=x.star?'★ Favorito':'☆ Favoritar';$('used').textContent=group(cur)===3?'Reabrir':'Já usei';$('queue').textContent=x.q?'Retirar da fila':'Quero editar';$('time').textContent=fmt(x.a||0)+' → '+(x.b?fmt(x.b):'fim');$('warning').textContent=x.song&&clips.some(c=>c!==cur&&d(c).song===x.song)?'Trilha já anotada em outro corte.':''}
 function openClip(c){if(!c)return;activeDownload?.abort();v.pause();v.removeAttribute('src');v.load();limit=null;if(src)URL.revokeObjectURL(src);cur=c;if(!c.remote){src=URL.createObjectURL(c.f);v.src=src;}$('name').textContent=c.name;$('note').value=d(c).note||'';$('song').value=d(c).song||'';info('');if(c.remote)streamRemote(c);$('name').title=c.path;update();draw();$('list').querySelector('.active')?.scrollIntoView({block:'nearest'})}
 function add(pairs){let before=clips.length;let seen=new Set(clips.map(c=>c.id));for(let [f,path,rec] of pairs){if(!/\.(mp4|webm|mov|mkv|m4v)$/i.test(path))continue;let id=JSON.stringify([path,f.size,f.lastModified]);if(seen.has(id)){let old=clips.find(c=>c.id===id);if(old?.remote){old.f=f;old.remote=false}}if(!seen.has(id)){clips.push({id,f,path,group:({'Usados':3,'Revisar':4,'Versões':5})[rec?.status]??0,score:rec?.score,hero:roster.includes(rec?.hero)?rec.hero:classify(f.name),name:f.name.replace(/\.[^.]+$/,'').replaceAll('_',' ')});seen.add(id)}}
 if(!clips.length)return info('Nenhum vídeo encontrado.');$('start').hidden=true;$('desk').hidden=false;filters();if(!cur)select(clips.some(c=>group(c)===0)?0:group(clips[0]));else draw();info((clips.length-before)+' adicionados · '+clips.length+' vídeos locais. Prioridade por favoritos, nome e data.')}
@@ -156,6 +175,11 @@ $('folder').onclick=$('begin').onclick=async()=>{if(!window.showDirectoryPicker)
 $('refresh').onclick=scan;$('files').onchange=$('fallback').onchange=e=>add([...e.target.files].map(f=>[f,f.webkitRelativePath||f.name]))
 $('search').oninput=draw;$('next').onclick=()=>openClip(shown[(shown.indexOf(cur)+1)%shown.length])
 const historyCuts=[]
+$('rename').onclick=()=>{if(!cur)return
+let t=prompt('Nome no Studio. Deixe vazio para voltar ao nome padrão. Os envios usam personagem + número.',clipTitle(cur))
+if(t===null)return
+t=t.trim();if(new TextEncoder().encode(t).length>110)return info('Use um título mais curto.')
+d(cur).alias=t;changed(cur);save();update();draw()}
 function decide(target){
 if(!cur)return
 let c=cur,x=d(c),at=shown.indexOf(c)
@@ -167,7 +191,7 @@ if(group(c)===6&&next!==6&&x.blocked)x.restoredFor=x.blocked;x.q=next===2?Date.n
 save();update();draw();$('output').hidden=true
 if(at>=0&&shown.length)openClip(shown[Math.min(at,shown.length-1)])
 else v.pause()
-info(c.name+' → '+tabs[next]+(!shown.length?' · Fim da seleção.':''))
+info(clipTitle(c)+' → '+tabs[next]+(!shown.length?' · Fim da seleção.':''))
 }
 $('unpick').onclick=()=>{let last=historyCuts.pop();if(!last)return
 let {c,prev,q}=last;Object.assign(d(c),{group:prev===2?0:prev,q});changed(c);save();$('hero').value='';$('search').value='';mode=prev;draw();openClip(c);$('unpick').disabled=!historyCuts.length;$('output').hidden=true}
@@ -183,9 +207,9 @@ $('sendCuts').disabled=true
 let root=await window.showDirectoryPicker({mode:'readwrite',id:'capcutout'})
 let name='FERTNX-CapCut-'+Date.now()+'-'+crypto.randomUUID().slice(0,5)
 let out=await root.getDirectoryHandle(name,{create:true});folder=root.name+' / '+name
-for(let c of batch){
+let exportNames=allocate(batch);draw();update();for(let c of batch){
 report('Copiando '+(count+1)+' de '+batch.length+' • '+folder)
-let f=await out.getFileHandle(String(count+1).padStart(2,'0')+'_'+c.f.name,{create:true})
+let f=await out.getFileHandle(exportNames.get(c),{create:true})
 let w=await f.createWritable();await c.f.stream().pipeTo(w)
 if((await f.getFile()).size!==c.f.size)throw Error('Cópia incompleta')
 count++}
@@ -199,7 +223,7 @@ $('preview').onclick=()=>{v.currentTime=d(cur).a||0;limit=d(cur).b;v.play().catc
 v.ontimeupdate=()=>{if(limit&&v.currentTime>=limit){v.pause();limit=null}};v.onerror=()=>info('O navegador não abriu este vídeo. Confira o formato.')
 for(let k of ['note','song'])$(k).oninput=()=>{d(cur)[k]=$(k).value;save();update()}
 $('style').value=db.style;$('style').oninput=()=>{db.style=$('style').value;save()}
-$('copy').onclick=async()=>{let t=clips.filter(c=>d(c).q).sort((a,b)=>d(a).q-d(b).q).map((c,i)=>[i+1+'. '+c.path,fmt(d(c).a||0)+' → '+(d(c).b?fmt(d(c).b):'fim'),d(c).note,d(c).song].filter(Boolean).join(' • ')).join('\n');if(!t)return info('Clique em Quero editar primeiro.');t='Minha seleção para o CapCut. Sugira uma ordem e um ponto de corte para cada clipe.\n'+t;$('output').value=t;$('output').hidden=false;try{await navigator.clipboard.writeText(t);info('Cole a lista no chat. Os vídeos não são enviados.')}catch{$('output').select()}}
+$('copy').onclick=async()=>{let t=clips.filter(c=>d(c).q).sort((a,b)=>d(a).q-d(b).q).map((c,i)=>[i+1+'. '+clipTitle(c),fmt(d(c).a||0)+' → '+(d(c).b?fmt(d(c).b):'fim'),d(c).note,d(c).song].filter(Boolean).join(' • ')).join('\n');if(!t)return info('Clique em Quero editar primeiro.');t='Minha seleção para o CapCut. Sugira uma ordem e um ponto de corte para cada clipe.\n'+t;$('output').value=t;$('output').hidden=false;try{await navigator.clipboard.writeText(t);info('Cole a lista no chat. Os vídeos não são enviados.')}catch{$('output').select()}}
 $('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='FERTNX-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 $('restore').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(typeof x.style!=='string'||!x.items||typeof x.items!=='object'||!Object.values(x.items).every(o=>o&&typeof o==='object'&&[o.a,o.b].every(t=>t==null||Number.isFinite(t))))throw Error();if(confirm('Substituir a memória atual pela cópia?')){db=x;save();$('style').value=x.style;if(cur)openClip(cur)}}catch{info('Cópia incompatível.')}}
 document.onkeydown=e=>{if(deleting||$('editor').open||!cur||e.target.matches('textarea,input')||e.ctrlKey||e.metaKey||e.altKey)return;let k={i:'a',o:'b',f:'star'}[e.key.toLowerCase()];if(k)$(k).click()}
@@ -357,7 +381,7 @@ $('trashHint').textContent=!trash?'':cur.drive?'Ainda ocupa '+(cur.f.size/1e6).t
 }
 function removeCloud(c){
 delete d(c).restoredFor;
-changes.delete(c.id);delete c.drive
+changes.delete(c.id);delete c.drive;delete c.driveName
 Object.assign(d(c),{group:6,q:0,pending:null,blocked:account})
 for(let j=historyCuts.length-1;j>=0;j--)if(historyCuts[j].c===c)historyCuts.splice(j,1)
 $('unpick').disabled=!historyCuts.length
@@ -381,7 +405,7 @@ deleting=true;buttons();$('desk').inert=true
 try{
 let meta=await(await api(url+'?fields=id,name,parents,description,appProperties,size,ownedByMe,shared,trashed,mimeType')).json()
 let desc=JSON.parse(meta.description||'{}')
-if(!meta.ownedByMe||meta.shared||meta.trashed||meta.id!==fileId||meta.name!==c.f.name||!meta.parents?.includes(folder)||!meta.mimeType?.startsWith('video/')||meta.appProperties?.fertnxClip!=='v1'||meta.appProperties.stage!=='6'||JSON.stringify([desc.path,+meta.size,desc.lastModified])!==c.id)throw Error('Não excluí. Atualize o Drive e confirme se o corte continua descartado.')
+if(!meta.ownedByMe||meta.shared||meta.trashed||meta.id!==fileId||meta.name!==(c.driveName||c.f.name)||!meta.parents?.includes(folder)||!meta.mimeType?.startsWith('video/')||meta.appProperties?.fertnxClip!=='v1'||meta.appProperties.stage!=='6'||JSON.stringify([desc.path,+meta.size,desc.lastModified])!==c.id)throw Error('Não excluí. Atualize o Drive e confirme se o corte continua descartado.')
 let marker=await(await api(driveBase,jsonOpts({name:'FERTNX • registro '+fileId,parents:[folder],description:c.id,appProperties:{fertnxRemoved:'v1',original:fileId}}))).json()
 if(!marker.id||group(c)!==6||c.drive!==fileId)throw Error('Exclusão cancelada. Atualize o Drive.')
 let res=await api(url,{method:'DELETE'})
@@ -403,11 +427,11 @@ let a=[],pageToken=''
 do{let params=new URLSearchParams({q:'trashed = false and '+q,spaces:'drive',fields:'nextPageToken,files(id,name,description,appProperties,size,ownedByMe,shared)',pageSize:200});if(pageToken)params.set('pageToken',pageToken)
 let data=await(await api(driveBase+'?'+params)).json();a.push(...data.files.filter(f=>f.ownedByMe&&!f.shared));pageToken=data.nextPageToken}while(pageToken)
 return a}
-function props(c){let t=d(c);return {stage:String(group(c)),queue:String(t.q||0),fav:t.star?'1':'0',hero:hero(c),stamp:String(t.stamp||1)}}
+function props(c){let t=d(c);return {alias:t.alias||'',stage:String(group(c)),queue:String(t.q||0),fav:t.star?'1':'0',hero:hero(c),stamp:String(t.stamp||1)}}
 function applyProps(c,p){let t=d(c),g=Number(p.stage);if(t.lastDrive&&t.lastDrive!==account){delete t.pending;delete t.stamp}t.lastDrive=account;if(![0,2,3,4,5,6].includes(g)||!Number.isFinite(+p.stamp))return
 if((t.stamp||0)>+p.stamp){if(t.pending===account||!t.pending){t.pending=account;changes.set(c.id,c)}return}
 if(t.pending&&t.pending!==account)return
-Object.assign(t,{group:g===2?0:g,q:g===2?Number(p.queue)||1:0,star:p.fav==='1',stamp:+p.stamp,pending:null})
+Object.assign(t,{alias:p.alias||'',group:g===2?0:g,q:g===2?Number(p.queue)||1:0,star:p.fav==='1',stamp:+p.stamp,pending:null})
 if(roster.includes(p.hero))t.hero=p.hero}
 function changed(c){let t=d(c);t.stamp=Math.max(Date.now(),(t.stamp||0)+1);t.pending=account||t.lastDrive||null
 if(bearer&&c.drive){changes.set(c.id,c);flush()}}
@@ -434,7 +458,7 @@ if(!rec||typeof rec.path!=='string'||!Number.isFinite(rec.lastModified)||!/\.(mp
 let id=JSON.stringify([rec.path,+f.size,rec.lastModified]),c=indexed.get(id)
 if(!c){c={id,path:rec.path,name:f.name.replace(/\.[^.]+$/,'').replaceAll('_',' '),hero:classify(f.name),group:0,remote:true,f:{name:f.name,size:+f.size,lastModified:rec.lastModified}}
 clips.push(c);indexed.set(id,c);added++}
-deletedIds.delete(id);c.drive=f.id;applyProps(c,f.appProperties)}
+deletedIds.delete(id);c.drive=f.id;c.driveName=f.name;applyProps(c,f.appProperties)}
 for(let c of [...clips])if(deletedIds.has(c.id)&&(c.drive||d(c).restoredFor!==account))removeCloud(c)
 save();refreshCloud()
 labelSync(files.length+' vídeos no Drive · '+added+' adicionados agora.');flush()
@@ -446,12 +470,12 @@ let batch=clips.filter(c=>!c.remote&&!c.drive&&group(c)!==6&&(!deletedIds.has(c.
 if(!batch.length)return labelSync('Nenhum corte novo para enviar.')
 let size=batch.reduce((a,c)=>a+c.f.size,0)
 if(!confirm('Enviar '+batch.length+' vídeos locais, incluindo os já usados ('+(size/1e9).toFixed(2)+' GB), para a pasta privada FERTNX Studio desta conta Google? Descartados locais ficam de fora.'))return
-sending=true;abortSend=false;buttons();let count=0
+let uploadNames=allocate(batch);draw();update();sending=true;abortSend=false;buttons();let count=0
 try{
 if(!rootDrive){let r=await api(driveBase,jsonOpts({name:'FERTNX Studio',mimeType:'application/vnd.google-apps.folder',appProperties:{fertnxRoot:'v1'}}));rootDrive=account=(await r.json()).id}
 for(let c of batch){if(abortSend)break
 let f=c.f;if(!d(c).stamp)d(c).stamp=Date.now()
-let meta=props(c),opt=jsonOpts({name:f.name,parents:[rootDrive],description:JSON.stringify({path:c.path,lastModified:f.lastModified}),appProperties:{fertnxClip:'v1',...meta}})
+let meta=props(c),opt=jsonOpts({name:uploadNames.get(c),parents:[rootDrive],description:JSON.stringify({path:c.path,lastModified:f.lastModified}),appProperties:{fertnxClip:'v1',...meta}})
 opt.headers['X-Upload-Content-Type']=f.type||'video/mp4';opt.headers['X-Upload-Content-Length']=String(f.size)
 let init=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,size',opt),dest=init.headers.get('Location')
 if(!dest||new URL(dest).origin!=='https://www.googleapis.com')throw Error('Não foi possível iniciar o envio.')
@@ -460,7 +484,7 @@ labelSync('Enviando '+(count+1)+' de '+batch.length+' · '+Math.round(100*k/f.si
 let r=await api(dest,{method:'PUT',headers:{'Content-Range':'bytes '+k+'-'+(end-1)+'/'+f.size},body:f.slice(k,end)})
 if(r.status===308){let n=Number((r.headers.get('Range')||'').split('-')[1])+1;if(!Number.isFinite(n)||n<=k)throw Error('Envio interrompido. Tente de novo.');k=n;continue}
 let result=await r.json();if(!result.id||+result.size!==f.size)throw Error('Tamanho não confirmado. Atualize antes de tentar novamente.')
-c.drive=result.id;delete d(c).restoredFor;delete d(c).blocked;d(c).lastDrive=account;count++;if(meta.stamp!==String(d(c).stamp))changes.set(c.id,c);else d(c).pending=null;save();break}}
+c.drive=result.id;c.driveName=uploadNames.get(c);delete d(c).restoredFor;delete d(c).blocked;d(c).lastDrive=account;count++;if(meta.stamp!==String(d(c).stamp))changes.set(c.id,c);else d(c).pending=null;save();break}}
 labelSync((abortSend?'Envio interrompido. ':'')+count+' vídeos enviados.');flush()
 }finally{sending=false;buttons()}}
 
