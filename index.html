@@ -40,14 +40,14 @@
 #tiles b{font-size:14px}
 @media(max-width:580px){#leftNow{font-size:12px}#deckBar{gap:5px}#deckBar button{font-size:12px;padding:7px}#swipePad{font-size:12px}#desk.focus #v{max-height:39vh}#list strong.frame{flex-basis:64px;height:38px}}
 </style>
-<style>#audit,#journal{width:min(640px,94vw);background:#151520;color:#f8f5ff;border:1px solid #504270;border-radius:18px}#journal::backdrop{background:#080713cf}#records{max-height:52vh;overflow:auto}#records button{width:100%;margin:4px 0;text-align:left;overflow-wrap:anywhere}#list .picked{background:#253c37;border-color:#82dfc1}#list .picked:before{content:"✓";color:#84ebc3}#bulk{padding:10px;background:#23212f;border-radius:12px;margin:8px 0}#bulk input{margin-top:6px}#bulk .row{margin:4px 0}#bulk select{min-width:0}</style>
-<dialog id="audit"><button id="auditClose">Fechar</button><h2>Duplicados na lista atual</h2><p id="auditMsg"></p><div id="pairs" style="overflow-wrap:anywhere"></div></dialog><dialog id="journal"><div class="titleRow"><h2>Edições e músicas</h2><button id="journalClose">Fechar</button></div><p>Em Agenda e projetos, sincronize o histórico dos vídeos já enviados ao Drive.</p><input id="journalQuery" placeholder="Buscar edição, corte ou música"><p id="trackCount"></p><div id="records"></div></dialog><dialog id="people"><div class="titleRow"><h2>Personagens</h2><button id="closePeople">Fechar</button></div><small>Escolha um personagem para ver os cortes livres. Se todos já foram avaliados, abrimos a primeira categoria disponível.</small><div id="tiles"></div></dialog><main id="desk" hidden><section class="stage"><div id="deckBar"><button id="showPeople">Personagens</button><button id="focusBtn" aria-pressed="false">Modo foco</button><button id="autoBtn" aria-pressed="false">Auto desligado</button><span id="leftNow"></span></div><div class="titleRow"><div><div id="tag"></div><h1 id="name"></h1></div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end"><button id="rename">Renomear</button><button id="star"></button></div></div><video id="v" playsinline controls preload="metadata"></video>
-<div id="swipePad" hidden><span>← Descartar</span><small>Deslize aqui</small><span>Editar →</span></div><div class="choices"><button id="queue" class="main"></button><button id="review">Talvez</button><button id="used"></button><button id="discard">Descartar</button></div><div id="trashActions" hidden><p id="trashHint"></p><button id="eraseDrive" style="color:#ffb8c2;border-color:#904354">Excluir definitivamente do Drive</button></div>
+<style>#eraseBox,#audit,#journal{width:min(640px,94vw);background:#151520;color:#f8f5ff;border:1px solid #504270;border-radius:18px}#journal::backdrop{background:#080713cf}#records{max-height:52vh;overflow:auto}#records button{width:100%;margin:4px 0;text-align:left;overflow-wrap:anywhere}#list .picked{background:#253c37;border-color:#82dfc1}#list .picked:before{content:"✓";color:#84ebc3}#bulk{padding:10px;background:#23212f;border-radius:12px;margin:8px 0}#bulk input{margin-top:6px}#bulk .row{margin:4px 0}#bulk select{min-width:0}</style>
+<dialog id="eraseBox"><h3 id="eraseWhere"></h3><p>Esta ação não pode ser desfeita. Confira cada arquivo antes de continuar.</p><div id="eraseList" style="max-height:40dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere"></div><br><button autofocus id="eraseCancel">Cancelar</button> <button id="eraseConfirm" style="background:#932437">Excluir definitivamente</button></dialog><dialog id="audit"><button id="auditClose">Fechar</button><h2>Duplicados na lista atual</h2><p id="auditMsg"></p><div id="pairs" style="overflow-wrap:anywhere"></div></dialog><dialog id="journal"><div class="titleRow"><h2>Edições e músicas</h2><button id="journalClose">Fechar</button></div><p>Em Agenda e projetos, sincronize o histórico dos vídeos já enviados ao Drive.</p><input id="journalQuery" placeholder="Buscar edição, corte ou música"><p id="trackCount"></p><div id="records"></div></dialog><dialog id="people"><div class="titleRow"><h2>Personagens</h2><button id="closePeople">Fechar</button></div><small>Escolha um personagem para ver os cortes livres. Se todos já foram avaliados, abrimos a primeira categoria disponível.</small><div id="tiles"></div></dialog><main id="desk" hidden><section class="stage"><div id="deckBar"><button id="showPeople">Personagens</button><button id="focusBtn" aria-pressed="false">Modo foco</button><button id="autoBtn" aria-pressed="false">Auto desligado</button><span id="leftNow"></span></div><div class="titleRow"><div><div id="tag"></div><h1 id="name"></h1></div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end"><button id="rename">Renomear</button><button id="star"></button></div></div><video id="v" playsinline controls preload="metadata"></video>
+<div id="swipePad" hidden><span>← Descartar</span><small>Deslize aqui</small><span>Editar →</span></div><div class="choices"><button id="queue" class="main"></button><button id="review">Talvez</button><button id="used"></button><button id="discard">Descartar</button></div><div id="trashActions" hidden><p id="trashHint"></p><button id="erasePC" style="color:#ffb8c2">Excluir do PC</button> <button id="eraseBoth" style="color:#ffb8c2">Excluir de ambos</button> <button id="eraseDrive" style="color:#ffb8c2;border-color:#904354">Excluir definitivamente do Drive</button></div>
 <div class="row tools"><button id="unpick" disabled>↶ Desfazer</button><button id="inspectCuts">Buscar duplicados</button><button id="journalBtn">Histórico</button><button id="editOpen">Editor</button><button id="next">Próximo →</button></div>
 <details><summary>Trecho, personagem e anotações</summary><button id="recordEdit">Registrar edição deste corte</button><div class="row"><select id="assign" aria-label="Corrigir personagem"></select><button id="a">I · Início</button><button id="b">O · Fim</button><button id="preview">▶ Trecho</button><button id="clear">Limpar</button><small id="time"></small></div><textarea id="note" placeholder="O que manter ou evitar neste corte?"></textarea><input id="song" placeholder="Música usada"><small id="warning"></small></details></section>
 <aside><div class="titleRow"><h2>Biblioteca</h2><button id="refresh" hidden>↻ Atualizar</button></div><nav id="tabs"></nav><div class="filters"><select id="hero" aria-label="Personagem"></select><input id="search" type="search" placeholder="Buscar corte"></div><div class="row"><button id="multi">Selecionar vários</button><small id="count"></small></div>
 <div id="bulk" hidden><div class="row"><button id="allShown">Marcar visíveis</button><button id="pushPicked">Enviar marcados ao Drive</button><small id="batchCount"></small></div>
-<div class="row"><select id="destGroup" aria-label="Mover marcados"><option value="2">Quero editar</option><option value="4">Talvez</option><option value="3">Já usei</option><option value="6">Descartar</option><option value="0">Livres</option></select><button class="main" id="applyMany">Aplicar</button></div>
+<div id="bulkTrash"><select id="eraseTarget" aria-label="Local da exclusão"><option value="pc">Somente PC</option><option value="drive">Somente Drive</option><option value="both">PC e Drive</option></select> <button id="eraseMany" style="color:#ffb8c2">Excluir marcados…</button></div><div class="row"><select id="destGroup" aria-label="Mover marcados"><option value="2">Quero editar</option><option value="4">Talvez</option><option value="3">Já usei</option><option value="6">Descartar</option><option value="0">Livres</option></select><button class="main" id="applyMany">Aplicar</button></div>
 <div id="editInfo" hidden><input id="editTitle" placeholder="Título da edição no CapCut" maxlength="110"><input id="editSong" placeholder="Música e artista (opcional)" maxlength="110"><small id="trackWarn"></small></div></div><div id="list"></div>
 <div class="send"><button id="sendCuts" class="main">Preparar pasta para CapCut</button><button id="copy">Copiar lista para o chat</button><p id="sendStatus" role="status"></p><textarea hidden id="output" readonly></textarea></div></aside></main><details class="settings"><summary>Memória e configurações</summary><button id="forget" hidden>Esquecer pasta</button><p>O navegador guarda as escolhas por arquivo. Reabra a mesma pasta para recuperá-las. Faça uma cópia antes de limpar os dados do navegador. Só compartilhe as notas que quiser.</p><textarea id="style" placeholder="Meu estilo, referências, erros e acertos"></textarea><div class="row"><button id="backup">Salvar cópia</button><label>Restaurar cópia<input id="restore" type="file" hidden accept=".json"></label></div></details>
 <style>
@@ -170,7 +170,8 @@ for(let [i,c] of shown.entries()){let b=document.createElement('button'),n=docum
 }
 function update(){deleteUi();if(!cur)return;$('name').textContent=clipTitle(cur);let x=d(cur);$('assign').value=hero(cur);$('review').textContent=group(cur)===4?'Devolver':'Talvez';$('discard').textContent=group(cur)===6?'Restaurar':'Descartar';$('tag').textContent=hero(cur)+' / '+tabs[group(cur)];$('star').textContent=x.star?'★ Favorito':'☆ Favoritar';$('used').textContent=group(cur)===3?'Reabrir':'Já usei';$('queue').textContent=x.q?'Retirar da fila':'Quero editar';$('time').textContent=fmt(x.a||0)+' → '+(x.b?fmt(x.b):'fim');$('warning').textContent=x.song&&clips.some(c=>c!==cur&&d(c).song===x.song)?'Trilha já anotada em outro corte.':''}
 function openClip(c){if(!c)return;activeDownload?.abort();v.pause();v.removeAttribute('src');v.load();limit=null;if(src)URL.revokeObjectURL(src);cur=c;if(!c.remote){src=URL.createObjectURL(c.f);v.src=src;}$('name').textContent=c.name;$('note').value=d(c).note||'';$('song').value=d(c).song||'';info('');if(c.remote)streamRemote(c);$('name').title=c.path;update();draw();$('list').querySelector('.active')?.scrollIntoView({block:'nearest'})}
-function add(pairs){let before=clips.length;let seen=new Set(clips.map(c=>c.id));for(let [f,path,rec] of pairs){if(!/\.(mp4|webm|mov|mkv|m4v)$/i.test(path))continue;let id=JSON.stringify([path,f.size,f.lastModified]);if(seen.has(id)){let old=clips.find(c=>c.id===id);if(old?.remote){old.f=f;old.remote=false}}if(!seen.has(id)){clips.push({id,f,path,group:({'Usados':3,'Revisar':4,'Versões':5})[rec?.status]??0,score:rec?.score,hero:roster.includes(rec?.hero)?rec.hero:classify(f.name),name:f.name.replace(/\.[^.]+$/,'').replaceAll('_',' ')});seen.add(id)}}
+const localFiles=new WeakMap()
+function add(pairs){let before=clips.length;let seen=new Set(clips.map(c=>c.id));for(let [f,path,rec] of pairs){if(!/\.(mp4|webm|mov|mkv|m4v)$/i.test(path))continue;let id=JSON.stringify([path,f.size,f.lastModified]);if(seen.has(id)){let old=clips.find(c=>c.id===id);if(old&&(old.remote||localFiles.has(f))){old.f=f;old.remote=false}}if(!seen.has(id)){clips.push({id,f,path,group:({'Usados':3,'Revisar':4,'Versões':5})[rec?.status]??0,score:rec?.score,hero:roster.includes(rec?.hero)?rec.hero:classify(f.name),name:f.name.replace(/\.[^.]+$/,'').replaceAll('_',' ')});seen.add(id)}}
 if(!clips.length)return info('Nenhum vídeo encontrado.');$('start').hidden=true;$('desk').hidden=false;filters();if(!cur)select(clips.some(c=>group(c)===0)?0:group(clips[0]));else draw();info((clips.length-before)+' adicionados · '+clips.length+' vídeos locais. Prioridade por favoritos, nome e data.')}
 
 async function memory(value){
@@ -183,13 +184,13 @@ if(await root.queryPermission({mode:'read'})!=='granted'&&await root.requestPerm
 info('Organizando seus cortes…')
 let pairs=[],catalog=[],miss=0
 try{let f=await(await root.getFileHandle('FERTNX_Studio.html')).getFile();if(f.size<3000000){let match=(await f.text()).match(/const clips=(\[.*?\]),base=/);if(match)catalog=JSON.parse(match[1])}}catch{}
-async function visit(h,path){for await(let x of h.values()){if(x.name.startsWith('.')||x.name==='clip-review'||x.name.startsWith('FERTNX-CapCut-'))continue;if(x.kind==='directory')await visit(x,path+x.name+'/');else if(/\.(mp4|webm|mov|mkv|m4v)$/i.test(x.name))pairs.push([await x.getFile(),path+x.name])}}
+async function visit(h,path){for await(let x of h.values()){if(x.name.startsWith('.')||x.name==='clip-review'||x.name.startsWith('FERTNX-CapCut-'))continue;if(x.kind==='directory')await visit(x,path+x.name+'/');else if(/\.(mp4|webm|mov|mkv|m4v)$/i.test(x.name)){let f=await x.getFile();localFiles.set(f,{root,parent:h,file:x});pairs.push([f,path+x.name])}}}
 if(catalog.length){
 for(let rec of catalog){try{
 let parts=rec.f.split('\\'),h=root
 if(parts.some(p=>!p||p==='..'||p.includes(':'))||!rec.f.endsWith('.mp4'))continue
 for(let part of parts.slice(0,-1))h=await h.getDirectoryHandle(part)
-let f=await(await h.getFileHandle(parts.at(-1))).getFile()
+let file=await h.getFileHandle(parts.at(-1)),f=await file.getFile();localFiles.set(f,{root,parent:h,file})
 pairs.push([f,root.name+'/'+parts.join('/'),rec])
 }catch{miss++}}
 let known=new Set(catalog.flatMap(c=>[c.f,...(c.copies||[])]).map(p=>root.name+"/"+p.replaceAll("\\","/")));let extras=[];let indexed=pairs;pairs=extras;for await(let x of root.values()){if(x.kind==="directory"&&/^(Clipes|Cortes|FERTNX_|Duo_Audio|Tramontina)/i.test(x.name))await visit(x,root.name+"/"+x.name+"/")}pairs=indexed.concat(extras.filter(([,p])=>!known.has(p)&&!/(Montagem|test video)/i.test(p)))
@@ -405,6 +406,8 @@ let deleting=false,deletedIds=new Set()
 function deleteUi(){
 let trash=cur&&group(cur)===6
 $('trashActions').hidden=!trash
+$('erasePC').hidden=!!cur?.remote;$('eraseBoth').hidden=!!cur?.remote||!cur?.drive||!bearer
+$('eraseBoth').disabled=$('erasePC').disabled=deleting||reading||writing||sending||planning
 $('eraseDrive').hidden=!cur?.drive||!bearer
 $('eraseDrive').disabled=deleting||sending||reading||writing||!!cur&&changes.has(cur.id)
 $('trashHint').textContent=!trash?'':cur.drive?'Ainda ocupa '+(cur.f.size/1e6).toFixed(1)+' MB no Drive. Restaurar devolve o corte aos Livres.':!bearer?'Conecte o Drive para verificar se existe uma cópia na nuvem.':'Sem cópia vinculada no Drive. O original local continua intacto.'
@@ -425,14 +428,8 @@ if(!clips.length){$('desk').hidden=true;$('start').hidden=false;return}
 $('desk').hidden=false;$('start').hidden=true
 if(!cur){if(shown.length)openClip(shown[0]);else select(group(clips[0]))}else update()
 }
-async function eraseCurrent(){
-let c=cur
-if(!c?.drive||!bearer||!rootDrive||group(c)!==6||deleting||reading||writing||sending||changes.has(c.id))return
-let fileId=c.drive,folder=rootDrive
-let url=driveBase+'/'+encodeURIComponent(fileId)
-if(!confirm('Excluir definitivamente do Google Drive?\n\n'+c.path+'\n'+(c.f.size/1e6).toFixed(1)+' MB\n\nA cópia na nuvem não poderá ser recuperada. O arquivo do PC será preservado.'))return
-deleting=true;buttons();$('desk').inert=true
-try{
+async function cloudDelete(c){
+let fileId=c.drive,folder=rootDrive,url=driveBase+'/'+encodeURIComponent(fileId)
 let meta=await(await api(url+'?fields=id,name,parents,description,appProperties,size,ownedByMe,shared,trashed,mimeType')).json()
 let desc=JSON.parse(meta.description||'{}')
 if(!meta.ownedByMe||meta.shared||meta.trashed||meta.id!==fileId||meta.name!==(c.driveName||c.f.name)||!meta.parents?.includes(folder)||!meta.mimeType?.startsWith('video/')||meta.appProperties?.fertnxClip!=='v1'||meta.appProperties.stage!=='6'||JSON.stringify([desc.path,+meta.size,desc.lastModified])!==c.id)throw Error('Não excluí. Atualize o Drive e confirme se o corte continua descartado.')
@@ -440,11 +437,49 @@ let marker=await(await api(driveBase,jsonOpts({name:'FERTNX • registro '+fileI
 if(!marker.id||group(c)!==6||c.drive!==fileId)throw Error('Exclusão cancelada. Atualize o Drive.')
 let res=await api(url,{method:'DELETE'})
 if(res.status!==204&&res.status!==200)throw Error('Exclusão sem confirmação. Atualize o Drive.')
-deletedIds.add(c.id);removeCloud(c);save();refreshCloud();quota(true)
-info('Cópia excluída do Drive. Originais locais preservados.');labelSync('Vídeo excluído. Mantido apenas um registro para evitar reenvio.')
-}finally{deleting=false;$('desk').inert=false;buttons()}}
-$('eraseDrive').onclick=()=>eraseCurrent().catch(cloudError)
 
+deletedIds.add(c.id);removeCloud(c);save()}
+async function localCheck(c,root){
+let entry=localFiles.get(c.f)
+if(!root||handle!==root||entry?.root!==root||c.remote||group(c)!==6)throw Error('Reabra a pasta original pelo botão Abrir pasta.')
+let {parent,file}=entry
+let live=await parent.getFileHandle(file.name)
+if(!await live.isSameEntry(file))throw Error('O arquivo mudou.')
+let f=await live.getFile(),parts=await root.resolve(live)
+if(!parts||[root.name,...parts].join('/')!==c.path||JSON.stringify([c.path,f.size,f.lastModified])!==c.id||!/.+\.(mp4|mov|webm|mkv|m4v)$/i.test(f.name))throw Error('Arquivo alterado. Atualize a pasta.')
+return entry}
+function dropLocal(c){
+let f=c.f;localFiles.delete(f);c.remote=true;c.f={name:f.name,size:f.size,lastModified:f.lastModified}
+if(!c.drive){removeCloud(c);return}
+if(cur===c){v.pause();v.removeAttribute('src');v.load();if(src)URL.revokeObjectURL(src);cur=null}}
+function askErase(items,kind){
+if(!items.length||items.some(c=>group(c)!==6)||deleting||reading||writing||sending||planning)return alert('Aguarde o fim da sincronização e selecione somente descartados.')
+let pc=kind!=='drive',cloud=kind!=='pc',root=handle
+if(pc&&(!root||items.some(c=>c.remote||localFiles.get(c.f)?.root!==root)))return alert('Para excluir do PC, use Abrir pasta no Edge ou Chrome e selecione a pasta original. Todos os marcados precisam estar nela.')
+if(cloud&&(!bearer||!rootDrive||items.some(c=>!c.drive||changes.has(c.id))))return alert('Conecte o Drive e marque somente vídeos com cópia sincronizada.')
+let targets=items.map(c=>({c,f:c.f,id:c.drive}))
+$('eraseWhere').textContent='Excluir definitivamente '+items.length+' clipe(s) '+(pc&&cloud?'do PC e do Drive':pc?'somente do PC':'somente do Drive')+'?'
+$('eraseList').textContent=items.map(c=>c.path+(cloud?' · Drive: '+(c.driveName||c.f.name):'')).join('\n')
+$('eraseConfirm').onclick=async()=>{
+if(deleting||reading||writing||sending||planning)return
+deleting=true;buttons();$('eraseBox').close();$('desk').inert=true
+let nd=0,np=0,err=''
+try{
+if(pc&&await root.requestPermission({mode:'readwrite'})!=='granted')throw Error('Permissão de escrita negada.')
+for(let {c,f,id} of targets){
+if(!clips.includes(c)||group(c)!==6||c.f!==f||c.drive!==id||cloud&&(!bearer||changes.has(c.id)))throw Error('A seleção mudou. Confira os descartados.')
+if(pc)await localCheck(c,root)
+if(cloud){await cloudDelete(c);nd++}
+if(pc){let {parent,file}=await localCheck(c,root)
+if(cur===c){v.pause();v.removeAttribute('src');v.load()}
+await parent.removeEntry(file.name,{recursive:false});np++;dropLocal(c)}
+marked.delete(c)}
+}catch(e){err=' Interrompido. '+e.message}
+finally{deleting=false;$('desk').inert=false;save();refreshCloud();buttons();if(nd)quota(true);alert('Exclusões confirmadas · PC: '+np+' · Drive: '+nd+'.'+err)}}
+$('eraseBox').showModal()}
+$('eraseCancel').onclick=()=>$('eraseBox').close()
+for(let [id,kind] of [['eraseDrive','drive'],['erasePC','pc'],['eraseBoth','both']])$(id).onclick=()=>askErase([cur],kind)
+$('eraseMany').onclick=()=>askErase(shown.filter(c=>marked.has(c)),$('eraseTarget').value)
 function buttons(){if(!sending)setTimeout(pump,200);deleteUi();let active=!!bearer;$('login').disabled=active;$('cid').disabled=active;$('push').disabled=$('pull').disabled=!active||sending||reading||deleting;$('logout').hidden=!active;$('logout').disabled=planning||sending||reading||writing||deleting;$('cancelSync').hidden=!sending}
 async function api(url,options={}){
 if(!bearer||Date.now()>expires)throw Error('Sessão expirada. Desconecte e entre de novo.')
@@ -682,6 +717,7 @@ $('quotaText').textContent=freeBytes===null?gb(used)+' usados na conta Google':g
 $('quotaBar').hidden=freeBytes===null;$('quotaBar').value=max>0?Math.min(1,used/max):0
 }catch{freeBytes=null;$('quotaText').textContent='Espaço indisponível. Confira o Drive antes de enviar.';$('quotaBar').hidden=true}}
 function batchUI(){
+$('bulkTrash').hidden=mode!==6;$('eraseMany').disabled=!marked.size
 $('bulk').hidden=!multi;$('multi').textContent=multi?'Sair da seleção':'Selecionar vários'
 $('batchCount').textContent=marked.size+' marcados · '+gb([...marked].reduce((s,c)=>s+c.f.size,0))
 $('applyMany').disabled=!marked.size
