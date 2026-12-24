@@ -1,11 +1,15 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src https://accounts.google.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
-<title>FERTNX Studio</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; img-src 'self' data: blob:; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src https://accounts.google.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./studio.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FERTNX"><meta name="theme-color" content="#14111e"><title>FERTNX Studio</title>
 <style>
 *{box-sizing:border-box}body{background:radial-gradient(ellipse at top right,#251a40,transparent 52%),#0e0e15;color:#f6f4ff;font:15px/1.5 system-ui;margin:auto;max-width:1360px;padding:3vw}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:30px}header b{letter-spacing:4px;font-size:20px;margin-right:auto}em{font-style:normal;color:#c4a6ff}small,p{color:#bcb8cf}button,label,input,textarea,select{background:#20202e;color:inherit;border:1px solid #38364a;padding:10px 13px;border-radius:11px;font:inherit;cursor:pointer}button:hover,label:hover{border-color:#b497f7}button:focus-visible{outline:3px solid #80e4cd}.main,.on{background:#c9adff;color:#191228;font-weight:650}section,aside,details{border:1px solid #302d40;background:#171721;border-radius:18px;padding:18px;min-width:0}main{display:grid;grid-template-columns:1.65fr 1fr;gap:18px}video{background:#08080b;width:100%;aspect-ratio:16/9;max-height:46vh;border-radius:12px}input,textarea{width:100%;cursor:text;min-width:0}h1{font-size:clamp(20px,2vw,28px);margin:5px 0 12px;overflow-wrap:anywhere}h2{margin:0 0 12px}.row,nav,details{margin-top:12px}summary{cursor:pointer}#list{max-height:57vh;overflow:auto}#list button{width:100%;text-align:left;display:flex;gap:12px;margin-top:8px;overflow-wrap:anywhere}#list .active{border-color:#bf9eff;background:#302541}#list strong,#tag{color:#7fe5cc}#tag{font:600 12px monospace;letter-spacing:1px}#start{padding:6vw 4vw;background:linear-gradient(135deg,#221d38,#13121f)}#start h1{font-size:clamp(30px,4vw,56px);letter-spacing:-1px}#start p{max-width:550px}#status{min-height:24px}textarea{margin-top:10px}#time{margin-left:auto}#list small{display:block}button:disabled{opacity:.45} [hidden]{display:none!important}@media(max-width:800px){main{grid-template-columns:1fr}header b{width:100%}button,label{padding:8px 10px}#list{max-height:42vh}}
 </style>
-<header><b><svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true"><path fill="#af89ff" d="M8 2H34L27 10H5ZM4 13H25L18 21H12L8 30H0Z"/></svg>FERTNX <em>Studio</em></b><button id="folder">Abrir pasta</button><label>+ Vídeos<input hidden id="files" type="file" multiple accept="video/*"></label><input hidden type="file" multiple webkitdirectory id="fallback"></header><details id="cloudBox" style="margin:12px 0;padding:12px 16px"><summary>Sincronizar com o celular · Google Drive</summary>
+<style>
+#planner{width:min(560px,96vw);max-height:88dvh;background:#161420;color:#faf8ff;border:1px solid #524074;border-radius:22px;padding:20px;overflow-wrap:anywhere}
+#planner::backdrop{background:#06050add}#planner input{width:100%;margin:5px 0 12px}#planner details{padding:12px;margin:8px 0;background:#231f31;border-radius:12px}#planner summary{cursor:pointer}#planner button{margin:3px}#planStats{white-space:pre-line;line-height:2}#planMsg,#planCount{color:#cfb7ff}#planBtn{background:#352452;color:#eee4ff}
+@media(max-width:650px){body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}button,select,input{min-height:44px;font-size:16px}header{gap:6px;flex-wrap:wrap}#planner{padding:14px}#planner input{min-width:0;max-width:100%}}
+</style><dialog id="planner"><div class="row"><strong>Minha agenda</strong><button id="planClose">Fechar</button></div><p id="planCount"></p><label>Projeto do CapCut<input id="planName" maxlength="90" placeholder="Ex. Genji e Mercy"></label><label>Dia de postar<input type="date" id="planDay"></label><button class="main" id="planSave">Salvar projeto</button><button id="planClear">Retirar da agenda</button><h3>Próximas edições</h3><div id="planRows"></div><details><summary>Estatísticas por herói</summary><div id="planStats"></div></details><button id="planSync">Sincronizar agenda e histórico</button><p id="planMsg" role="status">Salvo neste aparelho. Sincronize para levar as alterações ao Drive.</p></dialog><header><b><svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true"><path fill="#af89ff" d="M8 2H34L27 10H5ZM4 13H25L18 21H12L8 30H0Z"/></svg>FERTNX <em>Studio</em></b><button id="planBtn">Agenda e projetos</button><button id="folder">Abrir pasta</button><label>+ Vídeos<input hidden id="files" type="file" multiple accept="video/*"></label><input hidden type="file" multiple webkitdirectory id="fallback"></header><details id="cloudBox" style="margin:12px 0;padding:12px 16px"><summary>Sincronizar com o celular · Google Drive</summary>
 <p>Use a mesma conta Google e o mesmo ID nos dois aparelhos. A pasta é criada no seu Drive. Os vídeos não vão para o GitHub.</p>
 <details><summary>Configuração inicial</summary><p>No Google Cloud, ative a API Google Drive. Configure o Google Auth Platform com seu e-mail como usuário de teste e crie um cliente OAuth do tipo Aplicativo da Web. Origem JavaScript autorizada: <code id="origin"></code>. Use só o ID público abaixo. Nunca cole uma senha ou segredo.</p><a style="color:#cebaff" target="_blank" rel="noopener noreferrer" href="https://console.cloud.google.com/apis/library/drive.googleapis.com">Abrir Google Cloud</a></details>
 <input id="cid" placeholder="ID público terminado em .apps.googleusercontent.com" aria-label="ID do cliente Google">
@@ -37,7 +41,7 @@
 @media(max-width:580px){#leftNow{font-size:12px}#deckBar{gap:5px}#deckBar button{font-size:12px;padding:7px}#swipePad{font-size:12px}#desk.focus #v{max-height:39vh}#list strong.frame{flex-basis:64px;height:38px}}
 </style>
 <style>#audit,#journal{width:min(640px,94vw);background:#151520;color:#f8f5ff;border:1px solid #504270;border-radius:18px}#journal::backdrop{background:#080713cf}#records{max-height:52vh;overflow:auto}#records button{width:100%;margin:4px 0;text-align:left;overflow-wrap:anywhere}#list .picked{background:#253c37;border-color:#82dfc1}#list .picked:before{content:"✓";color:#84ebc3}#bulk{padding:10px;background:#23212f;border-radius:12px;margin:8px 0}#bulk input{margin-top:6px}#bulk .row{margin:4px 0}#bulk select{min-width:0}</style>
-<dialog id="audit"><button id="auditClose">Fechar</button><h2>Duplicados na lista atual</h2><p id="auditMsg"></p><div id="pairs" style="overflow-wrap:anywhere"></div></dialog><dialog id="journal"><div class="titleRow"><h2>Edições e músicas</h2><button id="journalClose">Fechar</button></div><p>Histórico local deste navegador. Use a cópia de segurança em Memória para levar os registros a outro aparelho.</p><input id="journalQuery" placeholder="Buscar edição, corte ou música"><p id="trackCount"></p><div id="records"></div></dialog><dialog id="people"><div class="titleRow"><h2>Personagens</h2><button id="closePeople">Fechar</button></div><small>Escolha um personagem para ver os cortes livres. Se todos já foram avaliados, abrimos a primeira categoria disponível.</small><div id="tiles"></div></dialog><main id="desk" hidden><section class="stage"><div id="deckBar"><button id="showPeople">Personagens</button><button id="focusBtn" aria-pressed="false">Modo foco</button><button id="autoBtn" aria-pressed="false">Auto desligado</button><span id="leftNow"></span></div><div class="titleRow"><div><div id="tag"></div><h1 id="name"></h1></div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end"><button id="rename">Renomear</button><button id="star"></button></div></div><video id="v" playsinline controls preload="metadata"></video>
+<dialog id="audit"><button id="auditClose">Fechar</button><h2>Duplicados na lista atual</h2><p id="auditMsg"></p><div id="pairs" style="overflow-wrap:anywhere"></div></dialog><dialog id="journal"><div class="titleRow"><h2>Edições e músicas</h2><button id="journalClose">Fechar</button></div><p>Em Agenda e projetos, sincronize o histórico dos vídeos já enviados ao Drive.</p><input id="journalQuery" placeholder="Buscar edição, corte ou música"><p id="trackCount"></p><div id="records"></div></dialog><dialog id="people"><div class="titleRow"><h2>Personagens</h2><button id="closePeople">Fechar</button></div><small>Escolha um personagem para ver os cortes livres. Se todos já foram avaliados, abrimos a primeira categoria disponível.</small><div id="tiles"></div></dialog><main id="desk" hidden><section class="stage"><div id="deckBar"><button id="showPeople">Personagens</button><button id="focusBtn" aria-pressed="false">Modo foco</button><button id="autoBtn" aria-pressed="false">Auto desligado</button><span id="leftNow"></span></div><div class="titleRow"><div><div id="tag"></div><h1 id="name"></h1></div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end"><button id="rename">Renomear</button><button id="star"></button></div></div><video id="v" playsinline controls preload="metadata"></video>
 <div id="swipePad" hidden><span>← Descartar</span><small>Deslize aqui</small><span>Editar →</span></div><div class="choices"><button id="queue" class="main"></button><button id="review">Talvez</button><button id="used"></button><button id="discard">Descartar</button></div><div id="trashActions" hidden><p id="trashHint"></p><button id="eraseDrive" style="color:#ffb8c2;border-color:#904354">Excluir definitivamente do Drive</button></div>
 <div class="row tools"><button id="unpick" disabled>↶ Desfazer</button><button id="inspectCuts">Buscar duplicados</button><button id="journalBtn">Histórico</button><button id="editOpen">Editor</button><button id="next">Próximo →</button></div>
 <details><summary>Trecho, personagem e anotações</summary><button id="recordEdit">Registrar edição deste corte</button><div class="row"><select id="assign" aria-label="Corrigir personagem"></select><button id="a">I · Início</button><button id="b">O · Fim</button><button id="preview">▶ Trecho</button><button id="clear">Limpar</button><small id="time"></small></div><textarea id="note" placeholder="O que manter ou evitar neste corte?"></textarea><input id="song" placeholder="Música usada"><small id="warning"></small></details></section>
@@ -393,7 +397,7 @@ dlg.onkeydown=e=>{if(e.target.matches('input,select,textarea')||busy||adding)ret
 })();
 
 const driveBase='https://www.googleapis.com/drive/v3/files', labelSync=t=>$('cloudMsg').textContent=t
-let bearer='',expires=0,rootDrive='',sending=false,reading=false,abortSend=false,activeDownload,changes=new Map(),writing=false,account='',sessionId=0
+let planning=false;let bearer='',expires=0,rootDrive='',sending=false,reading=false,abortSend=false,activeDownload,changes=new Map(),writing=false,account='',sessionId=0
 $('origin').textContent=location.origin
 try{$('cid').value=localStorage.fertnxClient||''}catch{}
 function cloudError(e){$('cloudBox').open=true;labelSync(e.message||'Falha na sincronização. Tente novamente.')}
@@ -441,7 +445,7 @@ info('Cópia excluída do Drive. Originais locais preservados.');labelSync('Víd
 }finally{deleting=false;$('desk').inert=false;buttons()}}
 $('eraseDrive').onclick=()=>eraseCurrent().catch(cloudError)
 
-function buttons(){if(!sending)setTimeout(pump,200);deleteUi();let active=!!bearer;$('login').disabled=active;$('cid').disabled=active;$('push').disabled=$('pull').disabled=!active||sending||reading||deleting;$('logout').hidden=!active;$('logout').disabled=sending||reading||writing||deleting;$('cancelSync').hidden=!sending}
+function buttons(){if(!sending)setTimeout(pump,200);deleteUi();let active=!!bearer;$('login').disabled=active;$('cid').disabled=active;$('push').disabled=$('pull').disabled=!active||sending||reading||deleting;$('logout').hidden=!active;$('logout').disabled=planning||sending||reading||writing||deleting;$('cancelSync').hidden=!sending}
 async function api(url,options={}){
 if(!bearer||Date.now()>expires)throw Error('Sessão expirada. Desconecte e entre de novo.')
 let res=await fetch(url,{...options,headers:{...options.headers,Authorization:'Bearer '+bearer}})
@@ -484,7 +488,7 @@ if(!rec||typeof rec.path!=='string'||!Number.isFinite(rec.lastModified)||!/\.(mp
 let id=JSON.stringify([rec.path,+f.size,rec.lastModified]),c=indexed.get(id)
 if(!c){c={id,path:rec.path,name:f.name.replace(/\.[^.]+$/,'').replaceAll('_',' '),hero:classify(f.name),group:0,remote:true,f:{name:f.name,size:+f.size,lastModified:rec.lastModified}}
 clips.push(c);indexed.set(id,c);added++}
-deletedIds.delete(id);c.drive=f.id;c.driveName=f.name;applyProps(c,f.appProperties)}
+deletedIds.delete(id);c.drive=f.id;c.driveName=f.name;applyProps(c,f.appProperties);readBook(c,rec.studio);c.bookSynced=rec.studio?.time||0}
 for(let c of [...clips])if(deletedIds.has(c.id)&&(c.drive||d(c).restoredFor!==account))removeCloud(c)
 save();refreshCloud()
 labelSync(files.length+' vídeos no Drive · '+added+' adicionados agora.');flush()
@@ -535,7 +539,7 @@ await new Promise(done=>setTimeout(done,1000*2**tries))
 throw Error('Não foi possível retomar. Confira a conexão e tente novamente.')}
 window.addEventListener('beforeunload',e=>{if(sending){e.preventDefault();e.returnValue=''}})
 async function pushDrive(selection=null){
-if(!bearer||sending||reading||writing||deleting)return
+if(planning||!bearer||sending||reading||writing||deleting)return
 await pullDrive();if(writing||changes.size)return
 let batch=clips.filter(c=>(!selection||selection.has(c))&&!c.remote&&!c.drive&&group(c)!==6&&(!deletedIds.has(c.id)||d(c).restoredFor===account))
 if(!batch.length)return labelSync('Nenhum corte novo para enviar.')
@@ -690,9 +694,9 @@ function toggleMark(c){if(marked.has(c))marked.delete(c);else marked.add(c);draw
 function logEntry(c,name,song){
 let x=d(c);if(!Array.isArray(x.edits))x.edits=[]
 x.edits.push({name,song,at:Date.now()})
-if(song)x.song=song}
+if(song)x.song=song;touchBook(c)}
 function snapshotPick(c){let x=d(c);return {c,prev:group(c),q:x.q||0,edits:[...(x.edits||[])],song:x.song||''}}
-function undoPick(o){let {c,prev,q}=o;Object.assign(d(c),{group:prev===2?0:prev,q});if(o.edits){d(c).edits=o.edits;d(c).song=o.song}changed(c)}
+function undoPick(o){let {c,prev,q}=o;Object.assign(d(c),{group:prev===2?0:prev,q});if(o.edits){d(c).edits=o.edits;d(c).song=o.song;touchBook(c)}changed(c)}
 function batchApply(){
 let items=[...marked].filter(c=>shown.includes(c)),n=Number($('destGroup').value)
 if(!items.length||deleting)return
@@ -728,4 +732,59 @@ $('journalQuery').oninput=journal;$('journalClose').onclick=()=>$('journal').clo
 $('recordEdit').onclick=()=>{if(!cur)return;markMode(true);if(!shown.includes(cur)){mode=group(cur);$('hero').value='';$('search').value='';draw()}
 marked.add(cur);$('destGroup').value='3';$('editInfo').hidden=false;$('editTitle').value='';$('editSong').value=d(cur).song||'';draw();$('desk').classList.remove('focus');$('focusBtn').textContent='Modo foco';$('focusBtn').setAttribute('aria-pressed','false');$('editTitle').focus()}
 $('editSong').oninput=()=>{let s=clean($('editSong').value.trim());$('trackWarn').textContent=s&&clips.some(c=>clean(d(c).song||'')===s||(d(c).edits||[]).some(e=>clean(e.song||'')===s))?'Essa música já aparece no histórico.':''}
+function book(c){
+let x=d(c)
+return {time:x.bookTime||0,project:x.project||'',day:x.day||'',song:x.song||'',edits:x.edits||[]}}
+function readBook(c,b){
+if(!b||!Number.isSafeInteger(b.time)||b.time<=(d(c).bookTime||0)||!Array.isArray(b.edits)||![b.project,b.day,b.song].every(v=>typeof v==='string')||!b.edits.every(e=>e&&typeof e.name==='string'&&typeof e.song==='string'&&Number.isFinite(e.at)))return
+Object.assign(d(c),{bookTime:b.time,project:b.project,day:b.day,song:b.song,edits:b.edits})
+if(cur===c)$('song').value=b.song}
+function touchBook(c){let x=d(c);x.bookTime=Math.max(Date.now(),(x.bookTime||0)+1);save()}
+$('song').onchange=()=>{if(cur)touchBook(cur)}
+function planOpen(){
+let a=[...marked].filter(c=>shown.includes(c));if(!a.length&&cur)a=[cur]
+let x=a.length?d(a[0]):{}
+$('planName').value=x.project||'';$('planDay').value=x.day||''
+$('planCount').textContent=a.length?'Seleção · '+a.length+' corte(s)':'Abra um corte ou selecione vários para criar uma edit.'
+$('planSave').disabled=$('planClear').disabled=!a.length
+function commit(clear){
+let name=$('planName').value.trim(),day=$('planDay').value
+if(!clear&&!name)return $('planName').focus()
+for(let c of a){Object.assign(d(c),{project:clear?'':name,day:clear?'':day});touchBook(c)}
+planOpen()}
+$('planSave').onclick=()=>commit(false);$('planClear').onclick=()=>commit(true)
+let teams=new Map(),stats=new Map(),out=$('planRows')
+out.replaceChildren()
+for(let c of clips){
+if(group(c)===6)continue
+let h=hero(c)||'Outros',t=stats.get(h)||[0,0,0];t[0]++;if(group(c)===2)t[1]++;if(group(c)===3)t[2]++;stats.set(h,t)
+let b=book(c);if(!b.project)continue
+let key=JSON.stringify([b.day,b.project]);if(!teams.has(key))teams.set(key,[]);teams.get(key).push(c)}
+for(let [key,items] of [...teams].sort(([a],[b])=>(JSON.parse(a)[0]||'z').localeCompare(JSON.parse(b)[0]||'z'))){
+let [day,name]=JSON.parse(key),el=document.createElement('details'),t=document.createElement('summary')
+t.textContent=(day?day.split('-').reverse().join('/'):'Sem data')+' · '+name+' ('+items.length+')';el.append(t)
+for(let c of items){let b=document.createElement('button');b.textContent=clipTitle(c);b.onclick=()=>{$('planner').close();markMode(false);$('search').value='';$('hero').value='';mode=group(c);openClip(c)};el.append(b)}
+out.append(el)}
+if(!teams.size)out.append('Nenhuma edit planejada.')
+$('planStats').textContent=[...stats].sort((a,b)=>b[1][0]-a[1][0]).map(([h,t])=>h+' · '+t[0]+(t[0]===1?' corte · ':' cortes · ')+t[1]+' na fila · '+t[2]+' usados').join('\n')||'Carregue seus vídeos.'
+if(!$('planner').open)$('planner').showModal()}
+$('planBtn').onclick=planOpen;$('planClose').onclick=()=>$('planner').close()
+$('planSync').onclick=async()=>{
+let msg=$('planMsg')
+if(!bearer){msg.textContent='Conecte o Drive primeiro.';return}
+if(sending||reading||writing||deleting||planning){msg.textContent='Aguarde o Drive terminar.';return}
+if(!confirm('Salvar projetos, datas, músicas e histórico na descrição dos vídeos do Studio no Drive? Quem tiver acesso ao vídeo poderá ler esses dados. A versão mais recente de cada clipe prevalece.'))return
+planning=true;$('planSync').disabled=true
+try{await pullDrive()
+let n=0
+for(let c of clips){
+if(!c.drive||d(c).lastDrive!==account)continue
+let b=book(c)
+if(!b.time&&(b.song||b.edits.length)){touchBook(c);b=book(c)}
+if(!b.time||b.time===c.bookSynced)continue
+let description=JSON.stringify({path:c.path,lastModified:c.f.lastModified,studio:b})
+await api(driveBase+'/'+encodeURIComponent(c.drive),jsonOpts({description},'PATCH'))
+c.bookSynced=b.time;n++;msg.textContent='Salvando · '+n}
+planOpen();msg.textContent='Drive atualizado · '+n+' registros enviados. Somente vídeos já no Drive.'}
+catch(e){msg.textContent=e.message}finally{planning=false;buttons();$('planSync').disabled=false}}
 </script></html>
