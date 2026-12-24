@@ -9,7 +9,7 @@
 #planner{width:min(560px,96vw);max-height:88dvh;background:#161420;color:#faf8ff;border:1px solid #524074;border-radius:22px;padding:20px;overflow-wrap:anywhere}
 #planner::backdrop{background:#06050add}#planner input{width:100%;margin:5px 0 12px}#planner details{padding:12px;margin:8px 0;background:#231f31;border-radius:12px}#planner summary{cursor:pointer}#planner button{margin:3px}#planStats{white-space:pre-line;line-height:2}#planMsg,#planCount{color:#cfb7ff}#planBtn{background:#352452;color:#eee4ff}
 @media(max-width:650px){body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}button,select,input{min-height:44px;font-size:16px}header{gap:6px;flex-wrap:wrap}#planner{padding:14px}#planner input{min-width:0;max-width:100%}}
-</style><dialog id="planner"><div class="row"><strong>Minha agenda</strong><button id="planClose">Fechar</button></div><p id="planCount"></p><label>Projeto do CapCut<input id="planName" maxlength="90" placeholder="Ex. Genji e Mercy"></label><label>Dia de postar<input type="date" id="planDay"></label><button class="main" id="planSave">Salvar projeto</button><button id="planClear">Retirar da agenda</button><h3>Próximas edições</h3><div id="planRows"></div><details><summary>Estatísticas por herói</summary><div id="planStats"></div></details><button id="planSync">Sincronizar agenda e histórico</button><p id="planMsg" role="status">Salvo neste aparelho. Sincronize para levar as alterações ao Drive.</p></dialog><header><b><svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true"><path fill="#af89ff" d="M8 2H34L27 10H5ZM4 13H25L18 21H12L8 30H0Z"/></svg>FERTNX <em>Studio</em></b><button id="manageTrash" style="background:#84253c;color:white">Excluir clipes</button><button id="planBtn">Agenda e projetos</button><button id="folder">Abrir pasta</button><label>+ Vídeos<input hidden id="files" type="file" multiple accept="video/*"></label><input hidden type="file" multiple webkitdirectory id="fallback"></header><details id="cloudBox" style="margin:12px 0;padding:12px 16px"><summary>Sincronizar com o celular · Google Drive</summary>
+</style><dialog id="planner"><div class="row"><strong>Minha agenda</strong><button id="planClose">Fechar</button></div><p id="planCount"></p><label>Projeto do CapCut<input id="planName" maxlength="90" placeholder="Ex. Genji e Mercy"></label><label>Dia de postar<input type="date" id="planDay"></label><button class="main" id="planSave">Salvar projeto</button><button id="planClear">Retirar da agenda</button><h3>Próximas edições</h3><div id="planRows"></div><details><summary>Estatísticas por herói</summary><div id="planStats"></div></details><button id="planSync">Sincronizar agenda e histórico</button><p id="planMsg" role="status">Salvo neste aparelho. Sincronize para levar as alterações ao Drive.</p></dialog><header><b><svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true"><path fill="#af89ff" d="M8 2H34L27 10H5ZM4 13H25L18 21H12L8 30H0Z"/></svg>FERTNX <em>Studio</em></b><small id="savedState" role="status">Studio 2.1</small><button id="manageTrash" style="background:#84253c;color:white">Excluir clipes</button><button id="planBtn">Agenda e projetos</button><button id="folder">Abrir pasta</button><label>+ Vídeos<input hidden id="files" type="file" multiple accept="video/*"></label><input hidden type="file" multiple webkitdirectory id="fallback"></header><details id="cloudBox" style="margin:12px 0;padding:12px 16px"><summary>Sincronizar com o celular · Google Drive</summary>
 <p>Use a mesma conta Google e o mesmo ID nos dois aparelhos. A pasta é criada no seu Drive. Os vídeos não vão para o GitHub.</p>
 <details><summary>Configuração inicial</summary><p>No Google Cloud, ative a API Google Drive. Configure o Google Auth Platform com seu e-mail como usuário de teste e crie um cliente OAuth do tipo Aplicativo da Web. Origem JavaScript autorizada: <code id="origin"></code>. Use só o ID público abaixo. Nunca cole uma senha ou segredo.</p><a style="color:#cebaff" target="_blank" rel="noopener noreferrer" href="https://console.cloud.google.com/apis/library/drive.googleapis.com">Abrir Google Cloud</a></details>
 <input id="cid" placeholder="ID público terminado em .apps.googleusercontent.com" aria-label="ID do cliente Google">
@@ -122,7 +122,22 @@ const $=id=>document.getElementById(id), v=$('v'), tabs=['Livres','Favoritos','C
 let db={items:{},style:''},clips=[],cur,mode=0,shown=[],handle,limit,src;
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{}
 function info(s){$('status').textContent=s}
-function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{info('Memória temporária. Salve uma cópia antes de fechar.')}}
+function save(){try{localStorage.setItem(key,JSON.stringify(db));$('savedState').textContent='2.1 · Salvo neste navegador'}catch{$('savedState').textContent='Falha ao salvar. Faça uma cópia em Memória antes de sair.'}}
+let resumeView=null
+try{resumeView=JSON.parse(localStorage.getItem(key+'.view'))}catch{}
+function rememberView(){
+if(!clips.length||resumeView)return
+try{localStorage.setItem(key+'.view',JSON.stringify({tab:mode,hero:$('hero').value,q:$('search').value,id:shown.includes(cur)?cur.id:shown[0]?.id}))}catch{$('savedState').textContent='Não foi possível salvar a última aba.'}}
+function restoreView(){
+let a=resumeView
+if(!clips.length||!a||!Number.isInteger(a.tab)||!tabs[a.tab])return false
+resumeView=null;mode=a.tab;$('hero').value=a.hero||'';$('search').value=a.q||''
+draw()
+let c=shown.find(x=>x.id===a.id)||shown[0]
+if(!c){$('search').value='';$('hero').value='';draw();c=shown[0]}
+if(!c){c=clips.find(x=>x.id===a.id)||clips[0];mode=group(c)}
+openClip(c);return true}
+
 const d=c=>db.items[c.id]??={},clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
 const roster='Ana Anran Ashe Baptiste Bastion Brigitte Cassidy Domina Doomfist D.Va Echo Emre Freja Genji Hanzo Hazard Illari Junkrat Juno Kiriko Lifeweaver Lúcio Mauga Mei Mercy Mizuki Moira Orisa Pharah Ramattra Reaper Reinhardt Roadhog Sigma Sojourn Soldado76 Sombra Symmetra Torbjörn Tracer Vendetta Venture Widowmaker Winston Wrecking_Ball Wuyang Zarya Zenyatta'.replace('D.Va','DVa').split(' ').concat(['Jetpack Cat','Junker Queen','Outros jogos','A identificar'])
 function classify(name){
@@ -164,7 +179,7 @@ tabs.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.on
 function draw(){
 Array.from($('tabs').children).forEach((b,i)=>b.className=i===mode?'on':'')
 shown=clips.filter(c=>(!$('hero').value||hero(c)===$('hero').value)&&[group(c)===0,d(c).star&&group(c)!==6,group(c)===2,group(c)===3,group(c)===4,group(c)===5,group(c)===6][mode]&&clean(c.path+' '+clipTitle(c)+' '+(d(c).note||'')).includes(clean($('search').value))).sort((a,b)=>mode===2?d(a).q-d(b).q:rank(b)-rank(a)||b.f.lastModified-a.f.lastModified)
-$('count').textContent=shown.length+' na seleção · '+clips.filter(c=>d(c).q).length+' na fila'
+rememberView();$('count').textContent=shown.length+' na seleção · '+clips.filter(c=>d(c).q).length+' na fila'
 for(let c of marked)if(!shown.includes(c))marked.delete(c);batchUI();resetFrames();$('leftNow').textContent=shown.length+(mode===0?' livres':' na lista');$('swipePad').hidden=mode!==0||!shown.includes(cur);let list=$('list');list.replaceChildren();if(!shown.length)list.append('Nenhum corte nesta seleção.');$('sendCuts').disabled=!clips.some(c=>d(c).q);$('copy').hidden=$('sendCuts').disabled
 for(let [i,c] of shown.entries()){let b=document.createElement('button'),n=document.createElement('strong'),t=document.createElement('span'),s=document.createElement('small');n.textContent=String(i+1).padStart(2,'0');t.textContent=(d(c).star?'★ ':'')+clipTitle(c);s.textContent=hero(c)+' · '+tabs[group(c)];b.title=c.path;frame(n,c);t.append(s);b.append(n,t);b.onclick=()=>multi?toggleMark(c):openClip(c);if(multi){b.className=marked.has(c)?'picked':'';b.setAttribute('aria-pressed',marked.has(c))}else if(c===cur)b.className='active';list.append(b)}
 }
@@ -172,7 +187,7 @@ function update(){deleteUi();if(!cur)return;$('name').textContent=clipTitle(cur)
 function openClip(c){if(!c)return;activeDownload?.abort();v.pause();v.removeAttribute('src');v.load();limit=null;if(src)URL.revokeObjectURL(src);cur=c;if(!c.remote){src=URL.createObjectURL(c.f);v.src=src;}$('name').textContent=c.name;$('note').value=d(c).note||'';$('song').value=d(c).song||'';info('');if(c.remote)streamRemote(c);$('name').title=c.path;update();draw();$('list').querySelector('.active')?.scrollIntoView({block:'nearest'})}
 const localFiles=new WeakMap()
 function add(pairs){let before=clips.length;let seen=new Set(clips.map(c=>c.id));for(let [f,path,rec] of pairs){if(!/\.(mp4|webm|mov|mkv|m4v)$/i.test(path))continue;let id=JSON.stringify([path,f.size,f.lastModified]);if(seen.has(id)){let old=clips.find(c=>c.id===id);if(old&&(old.remote||localFiles.has(f))){old.f=f;old.remote=false}}if(!seen.has(id)){clips.push({id,f,path,group:({'Usados':3,'Revisar':4,'Versões':5})[rec?.status]??0,score:rec?.score,hero:roster.includes(rec?.hero)?rec.hero:classify(f.name),name:f.name.replace(/\.[^.]+$/,'').replaceAll('_',' ')});seen.add(id)}}
-if(!clips.length)return info('Nenhum vídeo encontrado.');$('start').hidden=true;$('desk').hidden=false;filters();if(!cur)select(clips.some(c=>group(c)===0)?0:group(clips[0]));else draw();info((clips.length-before)+' adicionados · '+clips.length+' vídeos locais. Prioridade por favoritos, nome e data.')}
+if(!clips.length)return info('Nenhum vídeo encontrado.');$('start').hidden=true;$('desk').hidden=false;filters();if(!cur){if(!restoreView())select(clips.some(c=>group(c)===0)?0:group(clips[0]))}else draw();info((clips.length-before)+' adicionados · '+clips.length+' vídeos locais. Prioridade por favoritos, nome e data.')}
 
 async function memory(value){
 let dbh=await new Promise((ok,no)=>{let r=indexedDB.open('fertnx-folder',1);r.onupgradeneeded=()=>r.result.createObjectStore('folders');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
@@ -221,7 +236,7 @@ let next=group(c)===target?0:target
 if(group(c)===6&&next!==6&&x.blocked)x.restoredFor=x.blocked;x.q=next===2?Date.now():0;x.group=next===2?0:next;changed(c)
 save();update();draw();$('output').hidden=true
 if(at>=0&&shown.length)openClip(shown[Math.min(at,shown.length-1)])
-else v.pause()
+else if(!shown.length){mode=next;$('search').value='';openClip(c);v.pause()}else v.pause()
 info(clipTitle(c)+' → '+tabs[next]+(!shown.length?' · Fim da seleção.':''))
 }
 $('unpick').onclick=()=>{let last=historyCuts.pop();if(!last)return
@@ -423,10 +438,10 @@ clips=clips.filter(x=>x!==c)
 if(cur===c){activeDownload?.abort();v.pause();v.removeAttribute('src');v.load();if(src)URL.revokeObjectURL(src);cur=null}
 }}
 function refreshCloud(){
-filters();draw()
+filters();if(!cur&&restoreView()){$('desk').hidden=false;$('start').hidden=true;return}draw()
 if(!clips.length){$('desk').hidden=true;$('start').hidden=false;return}
 $('desk').hidden=false;$('start').hidden=true
-if(!cur){if(shown.length)openClip(shown[0]);else select(group(clips[0]))}else update()
+if(!cur||!shown.includes(cur)){if(shown.length)openClip(shown[0]);else{$('hero').value='';select(group(cur||clips[0]))}}else update()
 }
 async function cloudDelete(c){
 let fileId=c.drive,folder=rootDrive,url=driveBase+'/'+encodeURIComponent(fileId)
@@ -760,7 +775,7 @@ x.q=n===2?stamp++:0;x.group=n===2?0:n
 if(n===3)logEntry(c,name||'Edição sem título',song||x.song||'')
 changed(c)}
 $('unpick').disabled=false;$('output').hidden=true;save();markMode(false);update()
-if(shown.length&&!shown.includes(cur))openClip(shown[0]);else if(!shown.length)v.pause()
+if(shown.length&&!shown.includes(cur))openClip(shown[0]);else if(!shown.length){mode=n;$('search').value='';openClip(items[0]);v.pause()}
 info(items.length+' cortes em '+tabs[n]+'. Desfazer reverte o lote.')}
 $('applyMany').onclick=batchApply
 $('destGroup').onchange=()=>$('editInfo').hidden=$('destGroup').value!=='3'
