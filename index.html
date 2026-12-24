@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box}body{background:radial-gradient(ellipse at top right,#251a40,transparent 52%),#0e0e15;color:#f6f4ff;font:15px/1.5 system-ui;margin:auto;max-width:1360px;padding:3vw}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:30px}header b{letter-spacing:4px;font-size:20px;margin-right:auto}em{font-style:normal;color:#c4a6ff}small,p{color:#bcb8cf}button,label,input,textarea,select{background:#20202e;color:inherit;border:1px solid #38364a;padding:10px 13px;border-radius:11px;font:inherit;cursor:pointer}button:hover,label:hover{border-color:#b497f7}button:focus-visible{outline:3px solid #80e4cd}.main,.on{background:#c9adff;color:#191228;font-weight:650}section,aside,details{border:1px solid #302d40;background:#171721;border-radius:18px;padding:18px;min-width:0}main{display:grid;grid-template-columns:1.65fr 1fr;gap:18px}video{background:#08080b;width:100%;aspect-ratio:16/9;max-height:46vh;border-radius:12px}input,textarea{width:100%;cursor:text;min-width:0}h1{font-size:clamp(20px,2vw,28px);margin:5px 0 12px;overflow-wrap:anywhere}h2{margin:0 0 12px}.row,nav,details{margin-top:12px}summary{cursor:pointer}#list{max-height:57vh;overflow:auto}#list button{width:100%;text-align:left;display:flex;gap:12px;margin-top:8px;overflow-wrap:anywhere}#list .active{border-color:#bf9eff;background:#302541}#list strong,#tag{color:#7fe5cc}#tag{font:600 12px monospace;letter-spacing:1px}#start{padding:6vw 4vw;background:linear-gradient(135deg,#221d38,#13121f)}#start h1{font-size:clamp(30px,4vw,56px);letter-spacing:-1px}#start p{max-width:550px}#status{min-height:24px}textarea{margin-top:10px}#time{margin-left:auto}#list small{display:block}button:disabled{opacity:.45} [hidden]{display:none!important}@media(max-width:800px){main{grid-template-columns:1fr}header b{width:100%}button,label{padding:8px 10px}#list{max-height:42vh}}
 </style>
-<header><b><em>◢</em> FERTNX <em>STUDIO</em></b><label>+ Vídeos<input hidden id="files" type="file" multiple accept="video/*"></label><button id="forget" hidden>Esquecer pasta</button><button id="folder" class="main">Abrir pasta</button><input hidden type="file" multiple webkitdirectory id="fallback"></header>
+<header><b><em>◢</em> FERTNX <em>STUDIO</em></b><button class="main" id="editOpen">Editar vídeo</button><label>+ Vídeos<input hidden id="files" type="file" multiple accept="video/*"></label><button id="forget" hidden>Esquecer pasta</button><button id="folder" class="main">Abrir pasta</button><input hidden type="file" multiple webkitdirectory id="fallback"></header>
 <section id="start"><small>01　/　SELEÇÃO LOCAL</small><h1>Uma jogada <em>por vez.</em></h1><p>Escolha a pasta que contém FERTNX_Studio.html para importar a triagem antiga, ou qualquer pasta de cortes. O navegador pode pedir autorização novamente. Seus vídeos ficam neste dispositivo.</p><button id="begin" class="main">Escolher meus cortes →</button></section>
 <p id="status" role="status"></p>
 <main id="desk" hidden><section><div id="tag"></div><div class="row"><select id="assign" aria-label="Corrigir personagem"></select><button id="review">Revisar depois</button></div><h1 id="name"></h1><video id="v" playsinline controls preload="metadata"></video>
@@ -14,6 +14,41 @@
 <details><summary>Notas e trilha</summary><textarea id="note" placeholder="O que manter ou evitar neste corte?"></textarea><input id="song" placeholder="Música usada"><small id="warning"></small></details>
 </section><aside><h2>Meus cortes</h2><select id="hero" style="width:100%;margin-bottom:8px" aria-label="Personagem"></select><input id="search" type="search" placeholder="Buscar herói, mapa ou nota"><nav id="tabs"></nav><p id="count"></p><div id="list"></div><div class="row"><button id="copy">Copiar fila com tempos</button><button id="refresh" hidden>Atualizar pasta</button></div><textarea hidden id="output" readonly></textarea></aside></main>
 <details><summary>Memória de edição</summary><p>O navegador guarda as escolhas por arquivo. Reabra a mesma pasta para recuperá-las. Faça uma cópia antes de limpar os dados do navegador. Só compartilhe as notas que quiser.</p><textarea id="style" placeholder="Meu estilo, referências, erros e acertos"></textarea><div class="row"><button id="backup">Salvar cópia</button><label>Restaurar cópia<input id="restore" type="file" hidden accept=".json"></label></div></details>
+<style>
+#editor{width:min(1300px,98vw);max-width:none;max-height:96vh;background:#101018;color:#f7f5ff;border:1px solid #48405e;border-radius:18px;padding:18px;box-sizing:border-box}
+#editor::backdrop{background:#07060ad9}#editor button,#editor select,#editor label{font-size:14px;padding:8px 11px}#editor fieldset{border:0;padding:0;margin:0;min-width:0}#editor .bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0 10px}#editor .push{margin-left:auto}#editor .columns{display:grid;grid-template-columns:200px minmax(240px,1fr) 235px;gap:14px}#editor aside{padding:12px;max-height:50vh;overflow:auto}#monitor{display:block;background:black;max-height:42vh;width:100%;object-fit:contain;border-radius:12px}#editor input[type=range]{cursor:pointer;accent-color:#bf9fff;padding:0}#editor input[type=number]{width:85px;padding:6px}#editor h3{margin:0 0 10px;font-size:15px}#editor details{padding:10px;margin-top:8px}#bin button{width:100%;margin-top:6px;text-align:left;overflow-wrap:anywhere}#strip{display:flex;gap:5px;overflow:auto;padding-bottom:8px}#strip button{position:relative;text-align:left;flex:none;overflow:hidden;background:#30264c;border:1px solid #55447d;border-radius:7px}#strip button.sel{border-color:#87e5cd;background:#1b4345}#strip span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}#strip i{position:absolute;top:0;bottom:0;width:2px;background:white}#editor output{color:#86e3cb}#editor .dim{color:#bfb7d3;font-size:13px}#editor [disabled]{opacity:.5}#editor a{color:#95ecd6}#editor progress{accent-color:#a983ff}#message{overflow-wrap:anywhere}#editor input[type=range]{margin:8px 0}
+@media(max-width:850px){#editor .columns{grid-template-columns:1fr}#editor aside{max-height:24vh}#editor aside:first-child{order:3}#monitor{max-height:33vh}}
+</style>
+<dialog id="editor" aria-label="Editor de vídeos">
+<div class="bar"><b>◢ FERTNX <em>EDITOR</em></b><span class="push dim" id="saved"></span><button id="leave">Voltar à biblioteca</button></div>
+<fieldset id="controls">
+<div class="bar"><button id="fromQueue">Acrescentar fila</button><button id="replaceQueue">Nova edit da fila</button><button id="undo">↶ Desfazer</button><button id="redo">↷ Refazer</button>
+<select class="push" id="ratio" aria-label="Formato"><option value="wide">16:9 • Horizontal</option><option value="tall">9:16 • Vertical</option></select>
+<select id="quality" aria-label="Resolução"><option value="720">720p • leve</option><option value="1080">1080p</option></select>
+<button id="render" class="main">Exportar</button></div>
+<div class="columns">
+<aside><h3>01　Biblioteca</h3><input id="findClip" type="search" placeholder="Herói ou corte" aria-label="Buscar clipe"><div id="bin"></div></aside>
+<div><canvas id="monitor" width="640" height="360"></canvas>
+<input id="seek" type="range" min="0" max="1" step=".01" value="0" aria-label="Posição na montagem">
+<div class="bar"><button id="watch">▶ Assistir</button><output id="clock"></output><button id="split" class="push">Dividir</button></div>
+<div class="bar"><button id="leftClip">← Mover</button><button id="rightClip">Mover →</button><button id="duplicate">Duplicar</button><button id="removeClip">Remover</button></div>
+</div>
+<aside><h3>02　Trecho selecionado</h3><fieldset id="part">
+<div class="dim">Entrada e saída em segundos</div><div class="bar"><input id="tin" type="number" min="0" step=".01" aria-label="Entrada"> → <input id="tout" type="number" min="0" step=".01" aria-label="Saída"></div>
+<div class="bar"><button id="trimA">I · Início</button><button id="trimB">O · Fim</button></div>
+<div class="bar">Velocidade <input type="number" id="rate" min=".25" max="2" step=".01" aria-label="Velocidade">×</div>
+<div class="bar">Áudio <input id="volume" type="number" min="0" max="100" aria-label="Volume do trecho">%</div>
+<select id="fx" aria-label="Efeito"><option value="none">Sem efeito</option><option value="push">Zoom gradual</option><option value="fade">Fade nas pontas</option><option value="hit">Impacto inicial</option></select>
+<details><summary>Enquadramento</summary><select id="fit"><option value="contain">Mostrar tudo</option><option value="cover">Preencher</option></select><div class="bar">Zoom <input type="number" id="zoom" min="1" max="3" step=".05">×</div>Posição horizontal<input type="range" id="pan" min="-1" max="1" step=".01">Vertical<input type="range" id="panY" min="-1" max="1" step=".01"></details>
+<details><summary>Meu preset</summary><div class="bar"><button id="presetSave">Salvar estilo</button><button id="presetLoad">Aplicar</button></div><small>Velocidade, áudio, efeito e enquadramento.</small></details>
+</fieldset></aside></div>
+<div class="bar"><b>03　Linha do tempo</b><span class="dim">Arraste para reordenar ou use as setas de mover.</span></div>
+<div id="strip"></div>
+<details><summary>Trilha local • opcional</summary><div class="bar"><label>Escolher áudio<input type="file" hidden id="track" accept="audio/*"></label><span id="trackTitle"></span><button id="muteTrack">Retirar</button>Volume % <input type="number" id="mix" min="0" max="100" value="30">Início na faixa (s) <input type="number" min="0" step=".1" id="offset" value="0"></div><small>Use uma faixa sua ou autorizada. Ao reabrir, selecione o arquivo de áudio outra vez.</small></details>
+<details><summary>Como editar em três passos</summary><p>1. Monte a fila na biblioteca. Ao entrar pela primeira vez, a fila ou o corte aberto já aparece na linha do tempo. Para recomeçar com outra fila, use Nova edit da fila.</p><p>2. Mova a barra de tempo. Use I e O para aparar o trecho ou S para dividir. Arraste os cartões para mudar a ordem. Para desacelerar só um golpe, divida antes e depois dele e ajuste a velocidade do meio.</p><p>3. Volte ao início, assista e exporte. O áudio do clipe é controlado em conjunto. Para conferir o som do jogo sem trilha, coloque o volume da faixa em zero.</p></details><details><summary>Projeto e cópia de segurança</summary><div class="bar"><button id="projectSave">Salvar projeto</button><label>Carregar projeto<input type="file" hidden id="projectLoad" accept=".json"></label><button id="empty">Limpar montagem</button></div><small>O projeto registra instruções. Mantenha os originais na mesma pasta. A biblioteca e os vídeos não são alterados.</small></details>
+</fieldset>
+<div class="bar"><button id="halt" hidden>Parar</button><progress id="progress" hidden></progress><span id="message" role="status"></span><a id="result" hidden>Baixar vídeo</a></div>
+<small>Exportação em tempo real, até 30 fps. Mantenha esta aba visível. O formato depende do navegador.</small></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), v=$('v'), tabs=['Livres','Favoritos','Fila','Usados','Revisar','Versões'], key='fertnx.v3';
@@ -93,5 +128,143 @@ $('style').value=db.style;$('style').oninput=()=>{db.style=$('style').value;save
 $('copy').onclick=async()=>{let t=clips.filter(c=>d(c).q).sort((a,b)=>d(a).q-d(b).q).map((c,i)=>[i+1+'. '+c.path,fmt(d(c).a||0)+' → '+(d(c).b?fmt(d(c).b):'fim'),d(c).note,d(c).song].filter(Boolean).join(' • ')).join('\n');if(!t)return info('Adicione um corte à fila.');$('output').value=t;$('output').hidden=false;try{await navigator.clipboard.writeText(t);info('Fila copiada.')}catch{$('output').select()}}
 $('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='FERTNX-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 $('restore').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(typeof x.style!=='string'||!x.items||typeof x.items!=='object'||!Object.values(x.items).every(o=>o&&typeof o==='object'&&[o.a,o.b].every(t=>t==null||Number.isFinite(t))))throw Error();if(confirm('Substituir a memória atual pela cópia?')){db=x;save();$('style').value=x.style;if(cur)openClip(cur)}}catch{info('Cópia incompatível.')}}
-document.onkeydown=e=>{if(!cur||e.target.matches('textarea,input')||e.ctrlKey||e.metaKey||e.altKey)return;let k={i:'a',o:'b',f:'star'}[e.key.toLowerCase()];if(k)$(k).click()}
+document.onkeydown=e=>{if($('editor').open||!cur||e.target.matches('textarea,input')||e.ctrlKey||e.metaKey||e.altKey)return;let k={i:'a',o:'b',f:'star'}[e.key.toLowerCase()];if(k)$(k).click()}
+
+(()=>{
+function duration(t){return (t.tout-t.tin)/t.rate}
+function total(arr){return arr.reduce((a,t)=>a+duration(t),0)}
+function point(arr,pos){let k=0;while(k<arr.length-1&&pos>=duration(arr[k])){pos-=duration(arr[k]);k++}let t=arr[k];return [k,Math.min(t.tout,t.tin+Math.max(0,pos)*t.rate)]}
+function splitAt(arr,i,x){let t=arr[i];if(x-t.tin<.05||t.tout-x<.05)return false;arr.splice(i,1,{...t,tout:x},{...t,tin:x});return true}
+function move(arr,i,j){if(j<0||j>=arr.length||i===j)return i;arr.splice(j,0,arr.splice(i,1)[0]);return j}
+const defaults={rate:1,volume:100,zoom:1,pan:0,panY:0,fit:'contain',fx:'none'}
+function valid(t){return t&&typeof t.id==='string'&&['tin','tout','len','rate','volume','zoom','pan','panY'].every(k=>Number.isFinite(t[k]))&&t.tin>=0&&t.tout-t.tin>=.04&&t.tout<=t.len+.001&&t.rate>=.25&&t.rate<=2&&t.volume>=0&&t.volume<=100&&t.zoom>=1&&t.zoom<=3&&Math.abs(t.pan)<=1&&Math.abs(t.panY)<=1&&['contain','cover'].includes(t.fit)&&['none','fade','push','hit'].includes(t.fx)}
+function geom(w,h,W,H,t,r){let z=(t.fit==='cover'?Math.max:Math.min)(W/w,H/h)*t.zoom*(t.fx==='push'?1+.12*r:t.fx==='hit'?1+.1*Math.max(0,1-r*6):1);return [(W-w*z)*(1+t.pan)/2,(H-h*z)*(1+t.panY)/2,w*z,h*z]}
+const dlg=$('editor'),canvas=$('monitor'),ctx=canvas.getContext('2d'),keyEd='fertnx.manual.1',msg=t=>$('message').textContent=t,find=t=>clips.find(c=>c.id===t.id),music=new Audio(),fields=['tin','tout',...Object.keys(defaults)]
+let arr=[],i=0,x=0,undo=[],redo=[],token=0,busy=false,ac,dest,rec,trackUrl,previous,drag,raf,adding=false,preset=null
+let slots=[0,1].map(()=>{let m=document.createElement('video');m.playsInline=true;m.preload='auto';return {m}})
+function snapshot(){return JSON.stringify({arr,i,ratio:$('ratio').value,quality:$('quality').value,mix:$('mix').value,offset:$('offset').value,track:$('trackTitle').textContent})}
+function saveEd(){try{localStorage.setItem(keyEd,snapshot());$('saved').textContent='Salvo neste navegador'}catch{$('saved').textContent='Use Salvar projeto'}}
+function restore(s){let q=JSON.parse(s);if(!Array.isArray(q.arr)||!q.arr.every(valid)||!Number.isInteger(q.i))throw Error('Projeto inválido')
+arr=q.arr;i=Math.max(0,Math.min(q.i,arr.length-1));for(let k of ['quality','ratio','mix','offset'])if(q[k]!=null)$(k).value=q[k];if(!$('ratio').value)$('ratio').value='wide';if(!$('quality').value)$('quality').value='720';if(!trackUrl)$('trackTitle').textContent=q.track||''}
+try{let s=localStorage.getItem(keyEd);if(s)restore(s);preset=JSON.parse(localStorage.getItem(keyEd+'.style'))}catch{}
+function remember(){undo.push(snapshot());if(undo.length>50)undo.shift();redo=[]}
+function back(a,b){if(!a.length)return;b.push(snapshot());restore(a.pop());refreshEd()}
+$('undo').onclick=()=>back(undo,redo);$('redo').onclick=()=>back(redo,undo)
+function stop(){token++;for(let s of slots)s.m.pause();music.pause();if(rec&&rec.state!=='inactive')rec.stop();busy=false;$('controls').disabled=false;$('halt').hidden=$('progress').hidden=true;$('leave').disabled=false}
+function dimensions(q){let tall=$('ratio').value==='tall',long=Math.round(q*16/9);canvas.width=tall?q:long;canvas.height=tall?long:q}
+function paint(m,t,time){
+let W=canvas.width,H=canvas.height;ctx.fillStyle='#080810';ctx.fillRect(0,0,W,H)
+if(!m||!m.videoWidth||m.readyState<2)return
+let r=Math.max(0,Math.min(1,(time-t.tin)/(t.tout-t.tin)))
+if(t.fx==='fade')ctx.globalAlpha=Math.min(1,Math.min(r,1-r)*Math.max(4,duration(t)/.22))
+ctx.drawImage(m,...geom(m.videoWidth,m.videoHeight,W,H,t,r));ctx.globalAlpha=1}
+function position(){return arr[i]?total(arr.slice(0,i))+(x-arr[i].tin)/arr[i].rate:0}
+function clock(){let pos=position(),sum=total(arr);$('clock').textContent=fmt(pos)+' / '+fmt(sum);$('seek').max=sum||1;$('seek').value=pos;$('progress').value=sum?pos/sum:0;let line=$('strip').children[i]?.querySelector('i');if(line)line.style.left=((x-arr[i].tin)/(arr[i].tout-arr[i].tin)*99)+'%'}
+function timeline(){let strip=$('strip');strip.replaceChildren()
+arr.forEach((t,j)=>{let b=document.createElement('button'),txt=document.createElement('span');txt.textContent=(j+1)+' • '+(find(t)?.name||'Reconectar arquivo');b.append(txt,fmt(duration(t))+' · '+t.rate+'×');b.style.width=Math.min(320,Math.max(132,duration(t)*15))+'px';if(i===j){b.className='sel';b.append(document.createElement('i'))}b.onclick=()=>{i=j;refreshEd()};b.draggable=true;b.ondragstart=e=>{drag=j;e.dataTransfer.setData('text/plain',String(j))};b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();if(Number.isInteger(drag))reorder(drag,j);drag=null};b.ondragend=()=>drag=null;strip.append(b)})
+strip.querySelector('.sel')?.scrollIntoView({block:'nearest',inline:'nearest'})
+$('undo').disabled=!undo.length;$('redo').disabled=!redo.length
+$('part').disabled=!arr.length;for(let k of ['split','watch','render','removeClip','duplicate','leftClip','rightClip','seek'])$(k).disabled=!arr.length
+if(arr[i])for(let k of fields)$(k).value=arr[i][k];clock()}
+function event(m,type){return new Promise((ok,no)=>{let timeout=setTimeout(fail,15000);function clean(){clearTimeout(timeout);m.removeEventListener(type,success);m.removeEventListener('error',fail)}function success(){clean();ok()}function fail(){clean();no(Error('Arquivo indisponível ou formato incompatível.'))}m.addEventListener(type,success);m.addEventListener('error',fail)})}
+async function load(s,t,time,run){let c=find(t);if(!c)throw Error('Reabra a pasta original na biblioteca.');let m=s.m
+if(s.f!==c.f||m.error){if(s.url)URL.revokeObjectURL(s.url);s.f=c.f;s.url=URL.createObjectURL(c.f);m.src=s.url}
+if(m.readyState<1)await event(m,'loadedmetadata')
+if(run!==token)return
+if(time>m.duration+.05||t.tout>m.duration+.05)throw Error('Confira a duração do trecho.')
+if(Math.abs(m.currentTime-time)>.003)m.currentTime=time
+if(m.seeking)await event(m,'seeked');if(m.readyState<2)await event(m,'loadeddata')
+m.playbackRate=t.rate}
+async function refreshEd(time){stop();let run=token,t=arr[i];x=t?Math.min(t.tout,Math.max(t.tin,time??t.tin)):0;dimensions(360);timeline();saveEd();paint();$('result').hidden=true
+if(!t){msg('Escolha um corte na biblioteca ou adicione sua fila.');return}
+msg(!trackUrl&&$('trackTitle').textContent?'Reconecte a trilha local.':'')
+try{await load(slots[0],t,x,run);if(token===run)paint(slots[0].m,t,x)}catch(e){if(token===run)msg(e.message)}}
+function reorder(a,b){if(b<0||b>=arr.length||a===b)return;remember();i=move(arr,a,b);refreshEd()}
+$('leftClip').onclick=()=>reorder(i,i-1);$('rightClip').onclick=()=>reorder(i,i+1)
+$('removeClip').onclick=()=>{remember();arr.splice(i,1);i=Math.max(0,Math.min(i,arr.length-1));refreshEd()}
+$('duplicate').onclick=()=>{remember();let c={...arr[i]};arr.splice(++i,0,c);refreshEd()}
+$('split').onclick=()=>{let temp=arr.slice();if(!splitAt(temp,i,x))return msg('Escolha um ponto dentro do trecho.');remember();arr=temp;i++;refreshEd()}
+$('seek').oninput=()=>{if(arr.length){let [j,t]=point(arr,+$('seek').value);i=j;refreshEd(t)}}
+function edit(k,val){let t={...arr[i],[k]:val};if(!valid(t)){timeline();return msg('Confira os limites de tempo, velocidade ou volume.')}remember();arr[i]=t;refreshEd(x)}
+for(let k of fields)$(k).onchange=()=>edit(k,['fit','fx'].includes(k)?$(k).value:+$(k).value)
+$('trimA').onclick=()=>edit('tin',x);$('trimB').onclick=()=>edit('tout',x)
+$('presetSave').onclick=()=>{preset=Object.fromEntries(Object.keys(defaults).map(k=>[k,arr[i][k]]));try{localStorage.setItem(keyEd+'.style',JSON.stringify(preset));msg('Estilo salvo.')}catch{msg('Estilo salvo nesta sessão.')}}
+$('presetLoad').onclick=()=>{let t={...arr[i],...preset};if(!preset||!valid(t))return msg('Salve um estilo primeiro.');remember();arr[i]=t;refreshEd(x)}
+$('empty').onclick=()=>{if(arr.length&&confirm('Esvaziar a linha do tempo?')){remember();arr=[];i=0;refreshEd()}}
+$('ratio').onchange=()=>refreshEd(x);$('quality').onchange=saveEd
+async function appendClips(list,replace=false){
+if(adding)return;if(!list.length)return msg('Sua fila está vazia.');adding=true;$('controls').disabled=true;$('leave').disabled=true
+let added=[],bad=0
+for(let c of list){let m=document.createElement('video'),link=URL.createObjectURL(c.f);m.preload='metadata'
+try{msg('Lendo '+c.name);m.src=link;await event(m,'loadedmetadata');let len=m.duration,t={id:c.id,...defaults,len,tin:d(c).a||0,tout:Math.min(len,d(c).b||len)};if(valid(t)&&isFinite(len)&&m.videoWidth)added.push(t);else bad++}catch{bad++}finally{m.removeAttribute('src');m.load();URL.revokeObjectURL(link)}}
+adding=false;$('controls').disabled=false;$('leave').disabled=false
+if(added.length){remember();if(replace)arr=[];i=arr.length;arr.push(...added);refreshEd()}if(bad)msg(bad+' trecho(s) incompatíveis. Confira os arquivos e os tempos.')}
+function queue(){return clips.filter(c=>d(c).q).sort((a,b)=>d(a).q-d(b).q)}
+$('fromQueue').onclick=()=>appendClips(queue())
+$('replaceQueue').onclick=()=>{let list=queue();if(!list.length)return msg('A fila está vazia.');if(!arr.length||confirm('Substituir os trechos pelos da fila? Você pode desfazer.'))appendClips(list,true)}
+function bin(){let q=clean($('findClip').value),box=$('bin');box.replaceChildren();let matches=clips.filter(c=>clean(c.name+' '+hero(c)).includes(q)&&(q||group(c)===0||d(c).q)).sort((a,b)=>rank(b)-rank(a));for(let c of matches.slice(0,30)){let b=document.createElement('button');b.textContent='+ '+c.name;b.onclick=()=>appendClips([c]);box.append(b)}if(matches.length>30)box.append('Busque para ver os demais.')}
+$('findClip').oninput=bin
+function removeTrack(){music.pause();music.removeAttribute('src');music.load();if(trackUrl)URL.revokeObjectURL(trackUrl);trackUrl=null;$('trackTitle').textContent='';$('track').value=''}
+$('track').onchange=e=>{let f=e.target.files[0];if(!f)return;removeTrack();music.src=trackUrl=URL.createObjectURL(f);$('trackTitle').textContent=f.name;saveEd()}
+$('muteTrack').onclick=()=>{removeTrack();saveEd()};$('mix').onchange=$('offset').onchange=saveEd
+$('projectSave').onclick=()=>{let a=document.createElement('a');a.download='FERTNX-edit-'+Date.now()+'.json';a.href=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('projectLoad').onchange=async e=>{try{let s=await e.target.files[0].text();remember();restore(s);removeTrack();$('trackTitle').textContent=JSON.parse(s).track||'';refreshEd()}catch{msg('Projeto inválido.')}e.target.value=''}
+function audio(){
+if(!ac){ac=new AudioContext();dest=ac.createMediaStreamDestination()
+for(let m of [...slots.map(s=>s.m),music]){let node=ac.createMediaElementSource(m);node.connect(dest);node.connect(ac.destination)}}
+return ac.resume()}
+function codec(){return window.MediaRecorder&&['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))}
+$('render').textContent=codec()?'Exportar '+(codec().includes('mp4')?'MP4':'WebM'):'Exportação indisponível'
+async function run(exporting){
+if(busy||!arr.length)return
+if(arr.some(t=>!find(t)))return msg('Há clipes desconectados. Reabra a pasta de origem.')
+if(!trackUrl&&$('trackTitle').textContent)return msg('Escolha a trilha de novo ou clique em Retirar.')
+if(exporting&&(!codec()||!canvas.captureStream))return msg('Use um navegador com MediaRecorder e captura de canvas.')
+if(exporting&&total(arr)>600)return msg('Para limitar o uso de memória, exporte montagens de até 10 minutos.')
+stop();busy=true;let runId=token,ok=()=>runId===token,stream,writer,success=false
+$('controls').disabled=$('leave').disabled=true;$('halt').hidden=$('progress').hidden=false;$('result').hidden=true
+msg(exporting?'Exportando em tempo real. Deixe a aba visível.':'Prévia em reprodução.')
+try{
+await audio();if(!ok())return
+if(exporting||position()>=total(arr)-.03){i=0;x=arr[0].tin}
+dimensions(exporting?+$('quality').value:360)
+if(trackUrl){if(music.readyState<1)await event(music,'loadedmetadata');if(!ok())return
+music.volume=Math.max(0,Math.min(1,+$('mix').value/100));music.currentTime=Math.min(music.duration,position()+Math.max(0,+$('offset').value))}
+if(x>=arr[i].tout-.01&&i<arr.length-1){i++;x=arr[i].tin}let first=i,prepared=load(slots[0],arr[i],x,runId),chunks=[],done
+for(let j=first;j<arr.length;j++){
+await prepared;if(!ok())return
+let s=slots[(j-first)%2],m=s.m,t=arr[j];i=j;x=j===first?x:t.tin;timeline();m.volume=t.volume/100;paint(m,t,x)
+if(j+1<arr.length){prepared=load(slots[(j-first+1)%2],arr[j+1],arr[j+1].tin,runId);prepared.catch(()=>{})}
+if(j===first&&exporting){
+stream=canvas.captureStream(30);stream.addTrack(dest.stream.getAudioTracks()[0].clone())
+writer=rec=new MediaRecorder(stream,{mimeType:codec(),videoBitsPerSecond:canvas.height>1280||canvas.width>1280?10000000:5000000})
+writer.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+done=new Promise(resolve=>{writer.onstop=resolve});writer.onerror=()=>{if(ok()){stop();msg('O navegador interrompeu a exportação. Tente 720p.')}};writer.start(1000)}
+if(j===first&&trackUrl&&music.currentTime<music.duration)await music.play()
+if(!ok())return;await m.play();if(!ok())return
+await new Promise((resolve,reject)=>{let last=-1,since=performance.now()
+function tick(){if(!ok())return resolve()
+if(m.currentTime!==last){last=m.currentTime;since=performance.now()}
+if(m.error||performance.now()-since>8000)return reject(Error('Reprodução interrompida. Confira este arquivo.'))
+x=Math.min(t.tout,m.currentTime);paint(m,t,x);clock()
+if(m.ended||m.currentTime>=t.tout-.008){m.pause();resolve()}else raf=requestAnimationFrame(tick)}
+tick()})
+if(!ok())return
+}
+music.pause()
+if(writer){writer.stop();await done;if(!ok())return
+let blob=new Blob(chunks,{type:writer.mimeType||codec()});if(!blob.size)throw Error('Arquivo vazio. Tente 720p.')
+if(previous)URL.revokeObjectURL(previous);let a=$('result');a.href=previous=URL.createObjectURL(blob);a.download='FERTNX-'+Date.now()+(blob.type.includes('mp4')?'.mp4':'.webm');a.hidden=false;a.textContent='Baixar vídeo • '+(blob.size/1e6).toFixed(1)+' MB'}
+success=true;msg(exporting?'Pronto. Confira o vídeo antes de postar.':'Fim da prévia.')
+}catch(e){if(ok())msg('Não foi possível concluir. '+e.message)}
+finally{if(stream)stream.getTracks().forEach(t=>t.stop());if(ok()){stop();if(ac)ac.suspend().catch(()=>{})}if(writer&&rec===writer)rec=null}}
+$('watch').onclick=()=>run(false);$('render').onclick=()=>run(true)
+$('halt').onclick=()=>{stop();msg('Interrompido. A montagem está salva.')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy)$('halt').click()})
+$('editOpen').onclick=()=>{if(!clips.length)return info('Abra uma pasta ou adicione um vídeo antes de editar.')
+v.pause();limit=null;dlg.showModal();bin();if(!arr.length)appendClips(queue().length?queue():[cur||clips[0]]);else refreshEd()}
+$('leave').onclick=()=>dlg.close();dlg.oncancel=e=>{if(busy||adding)e.preventDefault()}
+dlg.onclose=()=>{stop();saveEd();for(let s of slots){s.m.removeAttribute('src');s.m.load();if(s.url)URL.revokeObjectURL(s.url);s.f=null}if(ac)ac.suspend().catch(()=>{})}
+dlg.onkeydown=e=>{if(e.target.matches('input,select,textarea')||busy||adding)return;let b=({i:'trimA',o:'trimB',s:'split'})[e.key.toLowerCase()];if(e.ctrlKey&&e.key==='z')b='undo';if(b){e.preventDefault();$(b).click()}}
+})();
 </script></html>
